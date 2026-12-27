@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>BR People 2000</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { width:100%; height:100%; background:#0d1f0d; font-family:-apple-system,sans-serif; overflow:hidden; user-select:none; }
+  #app { position:fixed; inset:0; }
+
+  .screen { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; z-index:10; pointer-events:auto; }
+  #menu { background: linear-gradient(160deg, #1a2a5a 0%, #0d1f0d 60%, #2a5a1a 100%); }
+  #locker { background: linear-gradient(160deg, #2a1a4a 0%, #0d0d1f 100%); }
+  #index { background: linear-gradient(160deg, #1a3a5a 0%, #0d0d1f 100%); }
+  #shop { background: linear-gradient(160deg, #1a4a2a 0%, #0d1f0d 100%); }
+  #gifts { background: linear-gradient(160deg, #4a2a1a 0%, #0d0d1f 100%); }
+  #path { background: linear-gradient(160deg, #4a0d0d 0%, #1f0d0d 100%); }
+  .hidden { display:none !important; }
+  h1 { color:#ffd700; font-size:34px; letter-spacing:2px; margin-bottom:4px; text-shadow: 0 4px 0 #b8860b; }
+  .sub { color:#8cf; font-size:12px; letter-spacing:2px; margin-bottom:10px; }
+  .coins { color:#fff; font-size:18px; margin-bottom:10px; text-shadow:0 2px 4px #000; }
+  .coins .gold { color:#ffd700; }
+  .coins .hp { color:#ff6a6a; }
+  .btn { background: linear-gradient(180deg, #5aa0f2 0%, #2a6ac2 100%); color:#fff; border:none; border-radius:14px;
+         padding:12px 34px; font-size:17px; font-weight:bold; margin:4px; box-shadow: 0 5px 0 #1a4a8a;
+         pointer-events:auto; touch-action:manipulation; }
+  .btn:active { transform:translateY(3px); box-shadow: 0 2px 0 #1a4a8a; }
+  .btn.green { background: linear-gradient(180deg, #5ad26a 0%, #2a9a3a 100%); box-shadow: 0 5px 0 #1a6a2a; }
+  .btn.gold { background: linear-gradient(180deg, #ffd966 0%, #c8a000 100%); color:#3a2a00; box-shadow: 0 5px 0 #8a6a00; }
+  .btn.blue { background: linear-gradient(180deg, #66c0ff 0%, #2a6ac2 100%); box-shadow: 0 5px 0 #1a4a8a; }
+  .btn.red { background: linear-gradient(180deg, #ff6a6a 0%, #aa2a2a 100%); box-shadow: 0 5px 0 #661a1a; }
+  .btn.purple { background: linear-gradient(180deg, #aa66ff 0%, #6622cc 100%); box-shadow: 0 5px 0 #3a1177; }
+  .btn.small { padding:8px 20px; font-size:13px; }
+
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; width:100%; max-width:440px; max-height:56vh; overflow-y:auto; padding:4px; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
+  .card { background: #1e1e2a; border-radius:9px; padding:5px 2px; text-align:center; border:2px solid #3a3a5a; contain:layout paint; cursor:pointer; }
+  .card.sel { border-color:#ffd700; }
+  .card.locked { opacity:0.45; }
+  .card small { color:#ffd700; display:block; margin-top:1px; font-size:9px; }
+  .card b { color:#fff; font-size:9px; display:block; margin-top:1px; line-height:1.1; }
+
+  .tabs { display:flex; gap:4px; margin-bottom:6px; flex-wrap:wrap; justify-content:center; }
+  .tab { background:#2a2a4a; color:#ccc; border:none; border-radius:10px; padding:7px 10px; font-size:11px; font-weight:bold; touch-action:manipulation; }
+  .tab.active { background:#ffd700; color:#3a2a00; }
+
+  .bundle { background: linear-gradient(160deg, #2a3a5a, #1a1a2a); border-radius:14px; padding:8px; margin:4px 0;
+            display:flex; align-items:center; gap:6px; width:100%; max-width:420px; border:2px solid #4a5a8a; }
+  .bundle .icons { display:flex; gap:1px; }
+  .bundle .icons .mini { width:26px; height:30px; position:relative; }
+  .bundle .info { flex:1; }
+  .bundle .info b { color:#fff; font-size:12px; display:block; }
+  .bundle .info small { color:#8cf; font-size:10px; }
+  .bundle .price { color:#ffd700; font-weight:bold; font-size:13px; }
+  .bundle .buyBtn { background: linear-gradient(180deg, #5ad26a 0%, #2a9a3a 100%); color:#fff; border:none;
+                    border-radius:10px; padding:6px 10px; font-size:11px; font-weight:bold; box-shadow:0 3px 0 #1a6a2a;
+                    touch-action:manipulation; }
+  .bundle.owned .buyBtn { background:#555; box-shadow:0 3px 0 #333; }
+
+  .preview { position:relative; }
+  .preview .p-head { position:absolute; border-radius:50%; top:0; left:50%; transform:translateX(-50%); overflow:hidden; }
+  .preview .p-body { position:absolute; border-radius:30% 30% 40% 40%; left:50%; transform:translateX(-50%); }
+  .preview .p-arm { position:absolute; border-radius:40%; }
+  .preview .p-leg { position:absolute; border-radius:30%; }
+  .preview .p-hat { position:absolute; left:50%; transform:translateX(-50%); z-index:5; }
+  .preview .p-eyes { position:absolute; left:50%; transform:translateX(-50%); display:flex; }
+  .preview .p-eye { border-radius:50%; }
+  .preview .p-back { position:absolute; left:50%; transform:translateX(-50%); z-index:1; font-size:16px; }
+  .preview .p-sat { position:absolute; right:-4px; top:30%; z-index:6; font-size:14px; }
+
+  .carSvg { position:relative; }
+  .carBody { position:absolute; left:0; right:0; border-radius:8px 8px 4px 4px; }
+  .carRoof { position:absolute; border-radius:6px 6px 2px 2px; }
+  .carWin { position:absolute; border-radius:3px; }
+  .carWheel { position:absolute; width:14px; height:14px; border-radius:50%; background:#111; border:2px solid #555; }
+  .carWheelL { left:6px; bottom:-6px; }
+  .carWheelR { right:6px; bottom:-6px; }
+  .carStripe { position:absolute; left:0; right:0; height:6px; }
+  .carGrille { position:absolute; left:50%; transform:translateX(-50%); }
+
+  #viewer { position:absolute; inset:0; background:rgba(0,0,0,0.88); z-index:100; display:flex;
+            flex-direction:column; align-items:center; justify-content:center; padding:20px; }
+  #viewerStage { width:180px; height:220px; perspective:600px; display:flex; align-items:center; justify-content:center; }
+  #viewerSpin { width:120px; height:200px; transform-style:preserve-3d; animation: spin 3s linear infinite; }
+  @keyframes spin { from{ transform:rotateY(0deg); } to{ transform:rotateY(360deg); } }
+  #viewerName { color:#ffd700; font-size:22px; font-weight:bold; margin-top:10px; }
+
+  #viewMenu { position:absolute; inset:0; background:rgba(0,0,0,0.88); z-index:150; display:flex;
+              flex-direction:column; align-items:center; justify-content:center; padding:20px; }
+  #viewMenu h2 { color:#ffd700; font-size:22px; margin-bottom:12px; }
+  .viewOpt { width:100%; max-width:340px; background:#1e1e2a; border:2px solid #4a5a8a; border-radius:14px;
+             padding:12px; margin:6px 0; display:flex; align-items:center; gap:12px; cursor:pointer; }
+  .viewOpt.cur { border-color:#ffd700; background:#2a2a1a; }
+  .viewOpt .vico { font-size:32px; }
+  .viewOpt .vname { color:#fff; font-size:16px; font-weight:bold; }
+  .viewOpt .vdesc { color:#8cf; font-size:11px; }
+
+  .emotion { position:absolute; font-size:28px; z-index:20; transform:translate(-50%,-50%);
+             animation: emoUp 2s ease-out forwards; pointer-events:none; text-shadow:0 2px 6px #000; }
+  @keyframes emoUp { 0%{opacity:0; transform:translate(-50%,-50%) scale(0.5);}
+                     15%{opacity:1; transform:translate(-50%,-80%) scale(1.2);}
+                     85%{opacity:1; transform:translate(-50%,-100%) scale(1);}
+                     100%{opacity:0; transform:translate(-50%,-130%) scale(0.9);} }
+
+  #caseBox, #adBox { position:absolute; inset:0; background:rgba(0,0,0,0.9); z-index:200; display:flex;
+             flex-direction:column; align-items:center; justify-content:center; padding:20px; }
+  #caseIcon { font-size:120px; animation: caseShake 0.25s infinite; }
+  @keyframes caseShake { 0%,100%{ transform:rotate(-6deg) scale(1); }
+                         50%{ transform:rotate(6deg) scale(1.06); } }
+  #caseResult { color:#ffd700; font-size:22px; font-weight:bold; margin-top:16px; text-align:center; }
+  #adBox .ad-text { color:#fff; font-size:20px; font-weight:bold; text-align:center; }
+  #adBox .ad-bar { width:80%; height:16px; background:#333; border-radius:8px; margin-top:20px; overflow:hidden; }
+  #adBox .ad-fill { height:100%; width:0%; background: linear-gradient(90deg,#ffd700,#ff8800); transition: width 0.1s linear; }
+
+  #gifts .gift-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; width:100%; max-width:420px; max-height:52vh; overflow-y:auto; padding:4px; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
+  .gift { background:#1e1e2a; border-radius:8px; padding:6px 2px; text-align:center; border:2px solid #3a3a5a; position:relative; }
+  .gift.today { border-color:#ffd700; background:#3a2a1a; }
+  .gift.claimed { opacity:0.35; }
+  .gift .day { color:#8cf; font-size:9px; }
+  .gift .ico { font-size:22px; }
+  .gift .reward { color:#ffd700; font-size:8px; line-height:1.1; }
+  #path .path-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; width:100%; max-width:440px; max-height:50vh; overflow-y:auto; padding:4px; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
+  .pnode { background:#1e1e2a; border-radius:10px; padding:8px 4px; text-align:center; border:2px solid #3a3a5a; }
+  .pnode.claimed { opacity:0.4; }
+  .pnode.current { border-color:#ff6a6a; background:#3a1a1a; }
+  .pnode.final { border-color:#ffd700; background:#3a2a1a; box-shadow:0 0 14px #ffd70066; }
+  .pnode .lvl { color:#ff6a6a; font-size:11px; font-weight:bold; }
+  .pnode .req { color:#8cf; font-size:10px; }
+  .pnode .rw { color:#ffd700; font-size:9px; margin-top:3px; }
+  .pnode .ico { font-size:20px; }
+
+  #game { position:absolute; inset:0; overflow:hidden; background:#1a3a1a; touch-action:none; }
+  #world { position:absolute; top:0; left:0; transform-origin:0 0; will-change:transform; pointer-events:none; }
+  #biomes { position:absolute; top:0; left:0; width:6000px; height:4000px; }
+  .biome { position:absolute; border-radius:50%; opacity:0.55; }
+  #grass { position:absolute; top:0; left:0; width:6000px; height:4000px;
+           background: linear-gradient(160deg, #1a3a1a 0%, #0d1f0d 100%); }
+  .rock { position:absolute; border-radius:50%; background: #5a5a5a; }
+  .water { position:absolute; background: #3a8ac0; border-radius: 50%; opacity: 0.85; }
+  .river { position:absolute; background: #2a7ab0; opacity: 0.85; border-radius: 20px; }
+
+  #hud { position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between;
+         color:#fff; font-weight:bold; font-size:14px; z-index:15; pointer-events:none; }
+  #hud span { background: rgba(0,0,0,0.4); padding:5px 9px; border-radius:10px; margin-right:5px; }
+  #hud .right { display:flex; gap:5px; }
+
+  .unit { position:absolute; transform:translate(-50%,-50%); z-index:3; pointer-events:none; }
+  .unit .shadow { position:absolute; bottom:-4px; left:50%; transform:translateX(-50%);
+                  width:70%; height:14%; background:rgba(0,0,0,0.4); border-radius:50%; }
+  .unit .head { position:absolute; border-radius:50%; top:0; left:50%; transform:translateX(-50%); overflow:hidden; }
+  .unit .body { position:absolute; border-radius:30% 30% 40% 40%; left:50%; transform:translateX(-50%); }
+  .unit .arm { position:absolute; border-radius:40%; }
+  .unit .leg { position:absolute; border-radius:30%; }
+  .unit .back { position:absolute; left:50%; transform:translateX(-50%); z-index:1; font-size:16px; }
+  .unit .sat { position:absolute; z-index:6; font-size:16px; }
+
+  .bullet { position:absolute; width:7px; height:7px; border-radius:50%; transform:translate(-50%,-50%); z-index:4; pointer-events:none; }
+  .bullet.p { background: #ffdd44; }
+  .bullet.b { background: #ff4444; }
+  .bullet.laser { background: #4af; }
+
+  .wall { position:absolute; transform:translate(-50%,-50%); z-index:2; pointer-events:none;
+          background: #8a5a2a; border:2px solid #6a4a2a; border-radius:4px; }
+
+  .chest { position:absolute; width:30px; height:26px; transform:translate(-50%,-50%); z-index:2;
+           background: #c89000; border-radius:6px; border:2px solid #ffaa00; display:flex; align-items:center;
+           justify-content:center; font-size:14px; pointer-events:none; }
+  .weaponBox { position:absolute; width:26px; height:26px; transform:translate(-50%,-50%); z-index:2;
+               background: #2a6ac2; border-radius:7px; border:2px solid #8cf; display:flex; align-items:center;
+               justify-content:center; font-size:14px; pointer-events:none; }
+  .medkit { position:absolute; width:26px; height:26px; transform:translate(-50%,-50%); z-index:2;
+            background: #2a9a3a; border-radius:7px; border:2px solid #aff; display:flex; align-items:center;
+            justify-content:center; font-size:14px; pointer-events:none; }
+  .armorPickup { position:absolute; width:28px; height:28px; transform:translate(-50%,-50%); z-index:2;
+                 background: #2a6ac2; border-radius:8px; border:2px solid #aff; display:flex; align-items:center;
+                 justify-content:center; font-size:14px; pointer-events:none; }
+  .vehicle { position:absolute; transform:translate(-50%,-50%); z-index:2; pointer-events:none; }
+  .barrel { position:absolute; width:24px; height:24px; transform:translate(-50%,-50%); z-index:2;
+            background: #aa5500; border-radius:50%; border:2px solid #ffaa00; display:flex; align-items:center;
+            justify-content:center; font-size:12px; pointer-events:none; }
+
+  #zone { position:absolute; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:2;
+          border:4px solid #ff4444; }
+
+  #joy { position:absolute; bottom:24px; left:24px; width:110px; height:110px; border-radius:50%; z-index:15;
+         background: rgba(255,255,255,0.12); border:2px solid rgba(255,255,255,0.35);
+         touch-action:none; pointer-events:auto; }
+  #knob { position:absolute; width:50px; height:50px; border-radius:50%; top:30px; left:30px; background: rgba(255,255,255,0.6); }
+
+  #camBtn { position:absolute; top:52px; left:10px; width:60px; height:60px; border-radius:50%; z-index:20;
+            background: #2a6a8a; border:3px solid #8ad0ff;
+            display:flex; flex-direction:column; align-items:center; justify-content:center;
+            color:#fff; font-weight:bold; font-size:9px; text-align:center;
+            pointer-events:auto; touch-action:manipulation; }
+  #camBtn:active { transform:scale(0.94); }
+  #camBtn .ico { font-size:20px; }
+
+  #emoteBtn { position:absolute; top:122px; right:10px; width:60px; height:60px; border-radius:50%; z-index:20;
+              background: #aa6a2a; border:3px solid #e0aa6a;
+              display:flex; flex-direction:column; align-items:center; justify-content:center;
+              color:#fff; font-weight:bold; font-size:9px; text-align:center;
+              pointer-events:auto; touch-action:manipulation; }
+  #emoteBtn:active { transform:scale(0.94); }
+  #emoteBtn .ico { font-size:20px; }
+
+  #buildBtn { position:absolute; bottom:150px; right:34px; width:66px; height:66px; border-radius:50%; z-index:20;
+              background: #8a5a2a; border:3px solid #c89a5a;
+              display:flex; flex-direction:column; align-items:center; justify-content:center;
+              color:#fff; font-weight:bold; font-size:10px; text-align:center;
+              pointer-events:auto; touch-action:manipulation; }
+  #buildBtn:active { transform:scale(0.94); }
+  #buildBtn .ico { font-size:22px; }
+
+  #vehicleBtn { position:absolute; bottom:150px; right:110px; width:66px; height:66px; border-radius:50%; z-index:20;
+                background: #8a2a8a; border:3px solid #d08ad0;
+                display:flex; flex-direction:column; align-items:center; justify-content:center;
+                color:#fff; font-weight:bold; font-size:10px; text-align:center;
+                pointer-events:auto; touch-action:manipulation; }
+  #vehicleBtn:active { transform:scale(0.94); }
+  #vehicleBtn .ico { font-size:22px; }
+  .hidden-btn { display:none !important; }
+
+  #weaponBtn { position:absolute; bottom:34px; right:30px; width:88px; height:88px; border-radius:50%; z-index:20;
+               background: #2a6ac2; border:3px solid #8cf;
+               display:flex; flex-direction:column; align-items:center; justify-content:center;
+               color:#fff; font-weight:bold; font-size:12px; text-align:center; padding:4px;
+               pointer-events:auto; touch-action:manipulation; }
+  #weaponBtn:active { transform:scale(0.94); }
+  #weaponBtn .ico { font-size:22px; }
+  #weaponBtn .ammo { font-size:10px; color:#ffd700; margin-top:2px; }
+
+  #minimap { position:absolute; top:52px; right:10px; width:100px; height:64px; z-index:15;
+             background: rgba(0,0,0,0.55); border:2px solid #8cf; border-radius:8px; overflow:hidden; pointer-events:none; }
+  #minimap .mm-dot { position:absolute; width:3px; height:3px; border-radius:50%; transform:translate(-50%,-50%); }
+  #minimap .mm-p { background:#4af; width:5px; height:5px; z-index:3; }
+  #minimap .mm-b { background:#f44; }
+  #minimap .mm-c { background:#ffd700; }
+  #minimap .mm-w { background:#8cf; }
+  #minimap .mm-h { background:#4f8; }
+  #minimap .mm-a { background:#4af; }
+  #minimap .mm-v { background:#d08ad0; width:4px; height:4px; }
+  #minimap .mm-barrel { background:#ff8800; width:4px; height:4px; }
+  #minimap .mm-wall { background:#c89a5a; width:3px; height:3px; }
+  #minimap .mm-z { position:absolute; border:1px solid #f44; border-radius:50%; transform:translate(-50%,-50%); }
+  #minimap .mm-biome { position:absolute; border-radius:50%; opacity:0.55; }
+  #minimap .mm-water { position:absolute; border-radius:50%; background:#3a8ac0; opacity:0.7; }
+
+  #feed { position:absolute; top:52px; left:80px; width:180px; z-index:15; pointer-events:none; }
+  #feed div { color:#fff; font-size:10px; background:rgba(0,0,0,0.45); padding:3px 6px; border-radius:6px;
+              margin-bottom:2px; animation: feedAnim 3s forwards; }
+  @keyframes feedAnim { 0%{opacity:0;} 10%{opacity:1;} 80%{opacity:1;} 100%{opacity:0;} }
+
+  #msg { position:absolute; top:45%; left:0; right:0; text-align:center; color:#ffd700;
+         font-size:34px; font-weight:900; z-index:20; pointer-events:none; text-shadow: 0 4px 0 #b8860b; }
+  #err { position:absolute; bottom:0; left:0; right:0; color:#ff6b6b; font-size:11px;
+         padding:3px; background:rgba(0,0,0,0.6); z-index:30; word-break:break-all; }
+
+  .boom { position:absolute; width:30px; height:30px; border-radius:50%; transform:translate(-50%,-50%); z-index:5;
+          background: #ffaa00; pointer-events:none; }
+  .float { position:absolute; color:#ffd700; font-weight:bold; font-size:13px; z-index:6;
+           transform:translate(-50%,-50%); text-shadow:0 2px 4px #000; pointer-events:none; }
+
+  #plane {
+    position:absolute; top:80px; left:50%; transform:translateX(-50%);
+    width:180px; height:70px; z-index:12; pointer-events:none !important;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .plane-body { position:absolute; width:160px; height:44px; border-radius:60% 40% 40% 60%;
+                background: linear-gradient(180deg, #e0e0e0, #888); border:2px solid #555; }
+  .plane-wing { position:absolute; width:90px; height:18px; background:#aaa; border:2px solid #555;
+                border-radius:6px; top:0; }
+  .plane-tail { position:absolute; width:30px; height:26px; background:#999; border:2px solid #555;
+                border-radius:6px 6px 2px 2px; right:6px; top:-10px; }
+  .plane-text { position:relative; z-index:2; font-size:14px; font-weight:bold; color:#222; }
+
+  #jumpBtn { position:absolute; bottom:120px; left:50%; transform:translateX(-50%);
+             z-index:1000; background: linear-gradient(180deg, #ff6644, #aa2200);
+             color:#fff; border:3px solid #ffaa88; border-radius:16px;
+             padding:14px 36px; font-size:18px; font-weight:bold; box-shadow:0 6px 0 #661100;
+             pointer-events:auto !important; touch-action:manipulation;
+             -webkit-appearance:none; appearance:none; }
+  #jumpBtn:active { transform:translateX(-50%) translateY(4px); box-shadow:0 2px 0 #661100; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="menu" class="screen">
+    <h1>BATTLE PEOPLE 2000</h1>
+    <div class="sub">2000 СКИНОВ · 30 ЭМОЦИЙ · БОЛЬШАЯ КАРТА</div>
+    <div class="coins">🪙 <span id="coinCount">500</span> · 🟡 <span class="gold" id="goldCount">0</span> · 🩸 <span class="hp" id="hpCount">0</span></div>
+    <button class="btn green" type="button" onclick="startGame()">ИГРАТЬ</button>
+    <button class="btn" type="button" onclick="showLocker()">👕 ШКАФЧИК</button>
+    <button class="btn blue" type="button" onclick="showIndex()">📖 ИНДЕКС</button>
+    <button class="btn gold" type="button" onclick="showShop()">🛒 МАГАЗИН</button>
+    <button class="btn red" type="button" onclick="showGifts()">🎁 ПОДАРКИ</button>
+    <button class="btn purple" type="button" onclick="showPath()">🩸 ПУТЬ HP</button>
+    <button class="btn" type="button" onclick="watchAd()" style="background:linear-gradient(180deg,#ffb04a,#aa5a00);box-shadow:0 5px 0 #663a00;">📺 РЕКЛАМА +2000🪙</button>
+  </div>
+
+  <div id="locker" class="screen hidden">
+    <h1 style="font-size:20px">👕 ШКАФЧИК</h1>
+    <div class="tabs">
+      <button class="tab active" type="button" id="ltabChars" onclick="switchLockerTab('chars')">ПЕРСОНАЖИ</button>
+      <button class="tab" type="button" id="ltabCars" onclick="switchLockerTab('cars')">МАШИНЫ</button>
+      <button class="tab" type="button" id="ltabBack" onclick="switchLockerTab('back')">РЮКЗАКИ</button>
+      <button class="tab" type="button" id="ltabEmo" onclick="switchLockerTab('emo')">ЭМОЦИИ</button>
+      <button class="tab" type="button" id="ltabSat" onclick="switchLockerTab('sat')">СПУТНИКИ</button>
+    </div>
+    <div class="grid" id="lockerGrid"></div>
+    <button class="btn small" type="button" style="margin-top:8px" onclick="showMenu()">НАЗАД</button>
+  </div>
+
+  <div id="index" class="screen hidden">
+    <h1 style="font-size:20px">📖 ИНДЕКС · 2000 СКИНОВ</h1>
+    <div class="sub">Нажми на скин — посмотреть</div>
+    <div class="grid" id="indexGrid"></div>
+    <button class="btn small" type="button" id="indexMoreBtn" style="margin-top:8px" onclick="renderIndexMore()">ЕЩЁ 50</button>
+    <button class="btn small" type="button" style="margin-top:8px" onclick="showMenu()">НАЗАД</button>
+  </div>
+
+  <div id="shop" class="screen hidden">
+    <h1 style="font-size:20px">🛒 МАГАЗИН</h1>
+    <div class="coins">🪙 <span id="coinCount2">500</span> · 🟡 <span id="goldCount2">0</span></div>
+    <div class="tabs">
+      <button class="tab active" type="button" id="stabDaily" onclick="switchShopTab('daily')">СЕГОДНЯ</button>
+      <button class="tab" type="button" id="stabBundles" onclick="switchShopTab('bundles')">НАБОРЫ</button>
+      <button class="tab" type="button" id="stabCars" onclick="switchShopTab('cars')">МАШИНЫ</button>
+      <button class="tab" type="button" id="stabBack" onclick="switchShopTab('back')">РЮКЗАКИ</button>
+      <button class="tab" type="button" id="stabSat" onclick="switchShopTab('sat')">🛰️ СПУТНИКИ</button>
+      <button class="tab" type="button" id="stabCases" onclick="switchShopTab('cases')">🎁 КЕЙСЫ</button>
+      <button class="tab" type="button" id="stabExcl" onclick="switchShopTab('excl')">🟡 ЭКСКЛЮЗИВ</button>
+    </div>
+    <div id="shopContent" style="width:100%; max-width:420px; max-height:46vh; overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y;"></div>
+    <button class="btn small" type="button" style="margin-top:8px" onclick="showMenu()">НАЗАД</button>
+  </div>
+
+  <div id="gifts" class="screen hidden">
+    <h1 style="font-size:20px">🎁 ПОДАРКИ · 30 ДНЕЙ</h1>
+    <div class="sub">День <span id="giftDay">1</span> из 30</div>
+    <div class="gift-grid" id="giftGrid"></div>
+    <button class="btn small" type="button" style="margin-top:8px" onclick="showMenu()">НАЗАД</button>
+  </div>
+
+  <div id="path" class="screen hidden">
+    <h1 style="font-size:20px">🩸 ПУТЬ ЗА HP</h1>
+    <div class="sub">У тебя: <span id="pathHp" style="color:#ff6a6a">0</span> HP</div>
+    <div class="path-grid" id="pathGrid"></div>
+    <button class="btn small" type="button" style="margin-top:8px" onclick="showMenu()">НАЗАД</button>
+  </div>
+
+  <div id="viewer" class="hidden">
+    <div id="viewerStage"><div id="viewerSpin"></div></div>
+    <div id="viewerName"></div>
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button class="btn green small" type="button" onclick="viewerSelect()">ВЫБРАТЬ</button>
+      <button class="btn small" type="button" onclick="closeViewer()">ЗАКРЫТЬ</button>
+    </div>
+  </div>
+
+  <div id="viewMenu" class="hidden">
+    <h2>📷 ВЫБЕРИ ВИД</h2>
+    <div class="viewOpt" id="vopt1" onclick="setCamera(1)">
+      <div class="vico">🔍</div>
+      <div><div class="vname">1-е лицо</div><div class="vdesc">Крупный масштаб (zoom)</div></div>
+    </div>
+    <div class="viewOpt" id="vopt2" onclick="setCamera(2)">
+      <div class="vico">🔎</div>
+      <div><div class="vname">2-е лицо</div><div class="vdesc">Средний масштаб</div></div>
+    </div>
+    <div class="viewOpt" id="vopt3" onclick="setCamera(3)">
+      <div class="vico">👁</div>
+      <div><div class="vname">3-е лицо</div><div class="vdesc">Обычный масштаб</div></div>
+    </div>
+    <button class="btn small" type="button" style="margin-top:12px" onclick="closeViewMenu()">ЗАКРЫТЬ</button>
+  </div>
+
+  <div id="caseBox" class="hidden">
+    <div id="caseIcon">🎁</div>
+    <div id="caseResult"></div>
+    <button class="btn green small" type="button" id="caseCloseBtn" onclick="closeCase()" style="margin-top:20px; display:none;">ЗАБРАТЬ</button>
+  </div>
+
+  <div id="adBox" class="hidden">
+    <div class="ad-text">📺 Реклама...<br>Подождите 3 секунды</div>
+    <div class="ad-bar"><div class="ad-fill" id="adFill"></div></div>
+  </div>
+
+  <div id="game" class="screen hidden">
+    <div id="plane">
+      <div class="plane-body"></div>
+      <div class="plane-tail"></div>
+      <div class="plane-wing"></div>
+      <div class="plane-text">✈️ САМОЛЁТ</div>
+    </div>
+    <div id="world">
+      <div id="grass"></div>
+      <div id="biomes"></div>
+      <div id="zone"></div>
+      <div id="units"></div>
+    </div>
+    <div id="hud">
+      <div><span id="hp">❤️ 100</span><span id="armor" style="display:none">🛡 0</span><span id="kills">💀 0</span><span id="buff" style="display:none">⚡ x2</span><span id="wallCount">🧱 0</span><span id="camView">👁 3</span></div>
+      <div class="right"><span id="alive">👥 20</span></div>
+    </div>
+    <div id="minimap"></div>
+    <div id="feed"></div>
+    <div id="joy"><div id="knob"></div></div>
+    <div id="camBtn" onclick="openViewMenu()">
+      <div class="ico">📷</div>
+      <div>ВИД</div>
+    </div>
+    <div id="emoteBtn" onclick="doEmote()">
+      <div class="ico">🎭</div>
+      <div>ЭМОЦИЯ</div>
+    </div>
+    <div id="vehicleBtn" class="hidden-btn" onclick="exitVehicle()">
+      <div class="ico">🚗</div>
+      <div>ВЫЙТИ</div>
+    </div>
+    <div id="buildBtn" onclick="buildWall()">
+      <div class="ico">🧱</div>
+      <div>СТЕНА</div>
+    </div>
+    <div id="weaponBtn" onclick="switchWeapon()">
+      <div class="ico" id="wIco">🔫</div>
+      <div id="wName">Пистолет</div>
+      <div class="ammo" id="wAmmo">∞</div>
+    </div>
+    <button id="jumpBtn" type="button">🪂 ВЫПРЫГНУТЬ</button>
+    <div id="msg"></div>
+  </div>
+  <div id="err"></div>
+</div>
+
+<script>
+window.onerror = function(m){ document.getElementById('err').textContent = 'Ошибка: ' + m; };
+
+const WORLD_W = 6000, WORLD_H = 4000;
+const FPS = 15;
+const FRAME_MS = 1000/FPS;
+
+const NAMES = [
+  'Паук','Бэтмен','Крик','Железный','Черепашка','Призрак','Огненный','Ледяной','Космос','Ядовитый',
+  'Робот','Ниндзя','Золотой','Утка','Дракон','Король','Лиса','Панда','Молния','Волна',
+  'Сакура','Демон','Миньон','Злой мин.','Король мин.','Миньон-очки','Банановый','Миньон-злодей','Космонавт','Самурай',
+  'Вампир','Мумия','Зомби','Клоун','Пират','Робокоп','Тень','Радуга','Ангел','Дьявол',
+  'Кот','Собака','Волк','Тигр','Лев','Медведь','Заяц','Мышь','Сова','Орёл',
+  'Акула','Кит','Дельфин','Осьминог','Краб','Медуза','Русалка','Нептун','Водяной','Ледяной король',
+  'Огненный король','Ветер','Земля','Молния-2','Тень-2','Свет','Тьма','Хаос','Порядок','Судьба',
+  'Воин','Рыцарь','Маг','Лучник','Убийца','Страж','Паладин','Варвар','Друид','Шаман',
+  'Космодесант','Кибер','Нано','Плазма','Квант','Атом','Энергия','Магнит','Кристалл','Алмаз',
+  'Рубин','Сапфир','Изумруд','Аметист','Топаз','Оникс','Жемчуг','Коралл','Янтарь','Метеорит',
+  'Феникс','Грифон','Единорог','Цербер','Гидра','Кракен','Титан','Циклоп','Минотавр','Кентавр',
+  'Пегас','Химера','Левиафан','Джинн','Ифрит','Сильф','Ундина','Гном','Эльф','Орк',
+  'Гоблин','Тролль','Огр','Вампир-2','Лич','Некромант','Жрец','Монах','Вор','Ассасин',
+  'Гладиатор','Легионер','Викинг','Спартанец','Самурай-2','Мушкетёр','Ковбой','Детектив','Шпион','Наёмник',
+  'Пилот','Танкист','Моряк','Лётчик','Космонавт-2','Учёный','Инженер','Хакер','Механик','Изобретатель',
+  'Король-2','Королева','Принцесса','Принц','Император','Императрица','Фараон','Султан','Хан','Царь',
+  'Звезда','Луна','Солнце','Комета','Туманность','Галактика','Чёрная дыра','Квазар','Пульсар','Сверхновая'
+];
+const COLORS = [
+  '#ff4444','#44ff44','#4444ff','#ffdd00','#ff8800','#ff44ff','#44ffff','#ffffff','#111111','#888888',
+  '#aa0000','#00aa00','#0000aa','#aa8800','#aa4400','#aa00aa','#00aaaa','#cccccc','#666666','#333333',
+  '#ff8888','#88ff88','#8888ff','#ffff88','#ffaa44','#ff88ff','#88ffff','#e0e0e0','#aaaaaa','#555555',
+  '#ff2200','#00ff22','#2200ff','#ffee00','#ff6600','#ee00ee','#00eeee','#fafafa','#0a0a0a','#7a7a7a',
+  '#c04040','#40c040','#4040c0','#c0a000','#c06020','#c020c0','#20c0c0','#d0d0d0','#505050','#202020'
+];
+
+const TOTAL_SKINS = 2000;
+const skinCache = {};
+function makeSkin(i){
+  if(skinCache[i]) return skinCache[i];
+  const name = NAMES[i % NAMES.length] + ' ' + (Math.floor(i/NAMES.length)+1);
+  const hc = COLORS[i % COLORS.length];
+  const bc = COLORS[(i*7+3) % COLORS.length];
+  const ec = i % 5 === 0 ? '#ff0000' : (i % 3 === 0 ? '#00ffff' : '#111111');
+  const hats = ['none','crown','horns','ears','cap','helmet','halo','band'];
+  const hat = hats[i % hats.length];
+  const s = {id:'skin'+i, name, headColor:hc, bodyColor:bc, eyeColor:ec, hat, price: i*100};
+  skinCache[i] = s;
+  return s;
+}
+function getSkinById(id){
+  if(!id || !id.startsWith('skin')) return null;
+  const i = parseInt(id.slice(4));
+  if(isNaN(i) || i < 0 || i >= TOTAL_SKINS) return null;
+  return makeSkin(i);
+}
+const SKINS = [];
+for(let i=0;i<200;i++) SKINS.push(makeSkin(i));
+SKINS[0].price = 0;
+
+const EXCLUSIVE_SKINS = [
+  {id:'ex1', name:'Золотой Титан', headColor:'#ffe066', bodyColor:'#aa8800', eyeColor:'#fff', hat:'crown', price:100, gold:true},
+  {id:'ex2', name:'Алмазный', headColor:'#ffffff', bodyColor:'#88ccff', eyeColor:'#00ffff', hat:'crown', price:120, gold:true},
+  {id:'ex3', name:'Кровавый Демон', headColor:'#aa0000', bodyColor:'#660000', eyeColor:'#ff0000', hat:'horns', price:150, gold:true},
+  {id:'ex4', name:'Небесный Ангел', headColor:'#ffffff', bodyColor:'#ffdd88', eyeColor:'#ffd700', hat:'halo', price:150, gold:true},
+  {id:'ex5', name:'Тёмный Лорд', headColor:'#222222', bodyColor:'#440044', eyeColor:'#ff00ff', hat:'horns', price:180, gold:true},
+  {id:'ex6', name:'Космический', headColor:'#331188', bodyColor:'#001166', eyeColor:'#44ffff', hat:'helmet', price:200, gold:true},
+  {id:'ex7', name:'Огненный Титан', headColor:'#ff6600', bodyColor:'#aa2200', eyeColor:'#ffff00', hat:'horns', price:220, gold:true},
+  {id:'ex8', name:'Ледяной Король', headColor:'#aaddff', bodyColor:'#0066aa', eyeColor:'#ffffff', hat:'crown', price:240, gold:true},
+  {id:'ex9', name:'Ядовитый Скорпион', headColor:'#88ff00', bodyColor:'#226600', eyeColor:'#ff00ff', hat:'horns', price:260, gold:true},
+  {id:'ex10', name:'Золотой Дракон', headColor:'#ffd700', bodyColor:'#884400', eyeColor:'#ff0000', hat:'ears', price:300, gold:true},
+  {id:'ex11', name:'Призрачный Лорд', headColor:'#ddddff', bodyColor:'#444488', eyeColor:'#ffffff', hat:'halo', price:320, gold:true},
+  {id:'ex12', name:'Плазменный', headColor:'#ff44ff', bodyColor:'#660088', eyeColor:'#00ffff', hat:'helmet', price:350, gold:true},
+  {id:'ex13', name:'Вечный Страж', headColor:'#88aa88', bodyColor:'#224422', eyeColor:'#88ff88', hat:'cap', price:400, gold:true},
+  {id:'ex14', name:'Король Хаоса', headColor:'#ff0088', bodyColor:'#330011', eyeColor:'#ffffff', hat:'crown', price:450, gold:true},
+  {id:'ex15', name:'Легенда', headColor:'#ffffff', bodyColor:'#ffd700', eyeColor:'#ff00ff', hat:'halo', price:500, gold:true},
+];
+const LIMITED_SKIN = {id:'david', name:'Давиииииид', headColor:'#7a3aff', bodyColor:'#1a0a3a', eyeColor:'#ff0000', hat:'crown', price:0, limited:true};
+
+const TITAEV_SKINS = [
+  {id:'titaev_sasha', name:'Титаев Саша', headColor:'#66aaff', bodyColor:'#1a3a8a', eyeColor:'#00ffff', hat:'cap', price:0, family:true},
+  {id:'titaev_ivan',  name:'Иван Титаев', headColor:'#ff6666', bodyColor:'#8a1a1a', eyeColor:'#ff0000', hat:'band', price:0, family:true},
+  {id:'titaev_alex',  name:'Король Александр Геннадьевич', headColor:'#ffe066', bodyColor:'#8a6a00', eyeColor:'#ffffff', hat:'crown', price:0, family:true},
+  {id:'titaev_ekat',  name:'Королева Екатерина', headColor:'#d08aff', bodyColor:'#4a1a6a', eyeColor:'#ff00ff', hat:'crown', price:0, family:true},
+];
+
+const SATELLITES = [
+  {id:'sat-bird',   name:'Птичка',    ico:'🐦', price:100},
+  {id:'sat-bee',    name:'Пчела',     ico:'🐝', price:200},
+  {id:'sat-bfly',   name:'Бабочка',   ico:'🦋', price:300},
+  {id:'sat-star',   name:'Звёздочка', ico:'⭐', price:400},
+  {id:'sat-ball',   name:'Шар',       ico:'🔮', price:500},
+  {id:'sat-ghost',  name:'Призрак',   ico:'👻', price:600},
+  {id:'sat-paw',    name:'Лапка',     ico:'🐾', price:700},
+  {id:'sat-balloon',name:'Шарик',     ico:'🎈', price:800},
+  {id:'sat-planet', name:'Планета',   ico:'🪐', price:900},
+  {id:'sat-moon',   name:'Луна',      ico:'🌙', price:1000},
+  {id:'sat-busya',  name:'Буся',      ico:'🐹', price:0, family:true},
+];
+
+const CAR_SKINS = [
+  {id:'car-default', name:'Обычная', cls:'car-default', price:0, model:'sedan', color:'#5aa0f2', color2:'#2a6ac2', stripe:'#ffffff'},
+  {id:'car-race',    name:'Гоночная', cls:'car-race', price:200, model:'sport', color:'#ff4444', color2:'#aa0000', stripe:'#111111'},
+  {id:'car-taxi',    name:'Такси', cls:'car-taxi', price:400, model:'taxi', color:'#ffdd00', color2:'#aa8800', stripe:'#111111'},
+  {id:'car-fly',     name:'Летающая', cls:'car-fly', price:800, model:'fly', color:'#d08aff', color2:'#6020a0', stripe:'#00ffff'},
+  {id:'car-bmw',     name:'БМВ Х3', cls:'car-bmw', price:0, model:'bmw', color:'#3a7ad0', color2:'#0a2a6a', stripe:'#ffffff', family:true},
+  {id:'car-vw',      name:'Вольсваген Л Про', cls:'car-vw', price:0, model:'vw', color:'#222222', color2:'#000000', stripe:'#dddddd', family:true},
+];
+
+const BUNDLES = [
+  {id:'b1', name:'Набор Героев', skins:['skin0','skin1','skin3'], price:300},
+  {id:'b2', name:'Набор Злодеев', skins:['skin2','skin21','skin9'], price:600},
+  {id:'b3', name:'Набор Животных', skins:['skin14','skin16','skin17'], price:700},
+  {id:'b4', name:'Набор Миньонов', skins:['skin22','skin23','skin24'], price:800},
+  {id:'b5', name:'Набор Королей', skins:['skin15','skin12','skin18'], price:900},
+  {id:'b6', name:'Космо-набор', skins:['skin28','skin29','skin30'], price:1000},
+  {id:'b7', name:'Тёмный набор', skins:['skin31','skin32','skin33'], price:1100},
+  {id:'b8', name:'Морской набор', skins:['skin50','skin51','skin52'], price:1200},
+  {id:'b9', name:'Огненный набор', skins:['skin60','skin61','skin62'], price:1300},
+  {id:'b10', name:'Богатый набор', skins:['skin90','skin91','skin92'], price:1500},
+  {id:'b-titaev', name:'👑 Семья Титаевых', skins:['titaev_sasha','titaev_ivan','titaev_alex','titaev_ekat'],
+   cars:['car-bmw','car-vw'], sats:['sat-busya'], price:1500},
+];
+
+const BACK_ITEMS = [
+  {id:'back-none', name:'Без рюкзака', ico:'', price:0},
+  {id:'back-bag', name:'Рюкзак', ico:'🎒', price:100},
+  {id:'back-rocket', name:'Ракета', ico:'🚀', price:300},
+  {id:'back-wings', name:'Крылья', ico:'🪽', price:400},
+  {id:'back-ghost', name:'Призрак', ico:'👻', price:500},
+  {id:'back-fire', name:'Огонь', ico:'🔥', price:600},
+  {id:'back-ice', name:'Лёд', ico:'❄️', price:700},
+  {id:'back-star', name:'Звезда', ico:'⭐', price:800},
+  {id:'back-shield', name:'Щит', ico:'🛡️', price:900},
+];
+
+const EMOTES = [
+  {id:'emo1', name:'Танец', ico:'💃'},
+  {id:'emo2', name:'Поза', ico:'😎'},
+  {id:'emo3', name:'Машет', ico:'👋'},
+  {id:'emo4', name:'Огонь', ico:'🔥'},
+  {id:'emo5', name:'Смех', ico:'🤣'},
+  {id:'emo6', name:'Плач', ico:'😭'},
+  {id:'emo7', name:'Сердце', ico:'❤️'},
+  {id:'emo8', name:'Череп', ico:'💀'},
+  {id:'emo9', name:'Призрак', ico:'👻'},
+  {id:'emo10', name:'Пришелец', ico:'👽'},
+  {id:'emo11', name:'Робот', ico:'🤖'},
+  {id:'emo12', name:'Какашка', ico:'💩'},
+  {id:'emo13', name:'Праздник', ico:'🎉'},
+  {id:'emo14', name:'Хлопушка', ico:'🎊'},
+  {id:'emo15', name:'Шарик', ico:'🎈'},
+  {id:'emo16', name:'Молния', ico:'⚡'},
+  {id:'emo17', name:'Звезда', ico:'⭐'},
+  {id:'emo18', name:'Искры', ico:'✨'},
+  {id:'emo19', name:'Алмаз', ico:'💎'},
+  {id:'emo20', name:'Корона', ico:'👑'},
+  {id:'emo21', name:'Кубок', ico:'🏆'},
+  {id:'emo22', name:'Медаль', ico:'🥇'},
+  {id:'emo23', name:'Мишень', ico:'🎯'},
+  {id:'emo24', name:'Бомба', ico:'💣'},
+  {id:'emo25', name:'Ракета', ico:'🚀'},
+  {id:'emo26', name:'НЛО', ico:'🛸'},
+  {id:'emo27', name:'Луна', ico:'🌙'},
+  {id:'emo28', name:'Солнце', ico:'☀️'},
+  {id:'emo29', name:'Радуга', ico:'🌈'},
+  {id:'emo30', name:'Снежинка', ico:'❄️'},
+];
+
+const WEAPONS = [
+  {id:'pistol',  name:'Пистолет',  ico:'🔫', dmg:12, cd:8,  speed:7, spread:0.05, pellets:1},
+  {id:'smg',     name:'Автомат',   ico:'🔫', dmg:8,  cd:4,  speed:8, spread:0.15, pellets:1},
+  {id:'shotgun', name:'Дробовик',  ico:'💥', dmg:10, cd:22, speed:6, spread:0.4,  pellets:5},
+  {id:'sniper',  name:'Снайперка', ico:'🎯', dmg:40, cd:35, speed:12,spread:0.01, pellets:1},
+  {id:'mg',      name:'Пулемёт',   ico:'💨', dmg:6,  cd:3,  speed:7, spread:0.25, pellets:1},
+  {id:'revolver',name:'Револьвер', ico:'🪖', dmg:25, cd:25, speed:10,spread:0.02, pellets:1},
+  {id:'rocket',  name:'Гранатомёт',ico:'🧨', dmg:35, cd:45, speed:5, spread:0.02, pellets:1, area:80},
+  {id:'laser',   name:'Лазер',     ico:'⚡', dmg:15, cd:12, speed:14,spread:0.01, pellets:1, laser:true},
+  {id:'flame',   name:'Огнемёт',   ico:'🔥', dmg:5,  cd:2,  speed:5, spread:0.35, pellets:3},
+];
+
+const CASE_PRICE = 2000;
+const AD_REWARD = 2000;
+const AD_COOLDOWN = 30;
+
+const PATH_LEVELS = [];
+for(let i=1;i<=30;i++){
+  const req = i * 50;
+  let reward;
+  if(i === 30) reward = {type:'limited', ico:'👑', label:'Давиииииид'};
+  else if(i % 10 === 0) reward = {type:'gold', amount:50, ico:'🟡', label:'+50🟡'};
+  else if(i % 5 === 0) reward = {type:'coins', amount:500, ico:'🪙', label:'+500🪙'};
+  else if(i % 3 === 0) reward = {type:'back', ico:'🎒', label:'Рюкзак'};
+  else reward = {type:'coins', amount:200, ico:'🪙', label:'+200🪙'};
+  PATH_LEVELS.push({level:i, req, reward});
+}
+
+let coins = 500, gold = 0, hp = 0, selected = 'skin0', kills = 0, curWeapon = 0;
+let ownedSkins = ['skin0'], ownedCars = ['car-default'], selectedCar = 'car-default', ownedBundles = [];
+let ownedBacks = ['back-none'], selectedBack = 'back-none';
+let ownedSats = ['sat-none'], selectedSat = 'sat-none';
+let selectedEmote = 'emo1';
+let lastAdTime = 0;
+let giftDay = 1, lastGiftDate = '';
+let pathClaimed = 0;
+let camMode = 3;
+
+const GIFT_REWARDS = [];
+for(let d=1; d<=30; d++){
+  if(d % 7 === 0) GIFT_REWARDS.push({type:'gold', amount: 20 + d, ico:'🟡', label:'+'+ (20+d) +'🟡'});
+  else if(d % 5 === 0) GIFT_REWARDS.push({type:'back', ico:'🎒', label:'Рюкзак'});
+  else if(d % 3 === 0) GIFT_REWARDS.push({type:'coins', amount: 300, ico:'🪙', label:'+300🪙'});
+  else GIFT_REWARDS.push({type:'coins', amount: 100, ico:'🪙', label:'+100🪙'});
+}
+
+try {
+  coins = parseInt(localStorage.getItem('coins') || '500');
+  gold = parseInt(localStorage.getItem('gold') || '0');
+  hp = parseInt(localStorage.getItem('hp') || '0');
+  selected = localStorage.getItem('skin') || 'skin0';
+  const os = localStorage.getItem('ownedSkins'); if(os) ownedSkins = JSON.parse(os);
+  const oc = localStorage.getItem('ownedCars'); if(oc) ownedCars = JSON.parse(oc);
+  selectedCar = localStorage.getItem('selectedCar') || 'car-default';
+  const ob = localStorage.getItem('ownedBundles'); if(ob) ownedBundles = JSON.parse(ob);
+  const obk = localStorage.getItem('ownedBacks'); if(obk) ownedBacks = JSON.parse(obk);
+  const osat = localStorage.getItem('ownedSats'); if(osat) ownedSats = JSON.parse(osat);
+  selectedSat = localStorage.getItem('selectedSat') || 'sat-none';
+  selectedBack = localStorage.getItem('selectedBack') || 'back-none';
+  selectedEmote = localStorage.getItem('selectedEmote') || 'emo1';
+  lastAdTime = parseInt(localStorage.getItem('lastAdTime') || '0');
+  giftDay = parseInt(localStorage.getItem('giftDay') || '1');
+  lastGiftDate = localStorage.getItem('lastGiftDate') || '';
+  pathClaimed = parseInt(localStorage.getItem('pathClaimed') || '0');
+  camMode = parseInt(localStorage.getItem('camMode') || '3');
+} catch(e){}
+if(!ownedSkins.includes('skin0')) ownedSkins.push('skin0');
+if(!ownedCars.includes('car-default')) ownedCars.push('car-default');
+if(!ownedBacks.includes('back-none')) ownedBacks.push('back-none');
+if(!ownedSats.includes('sat-none')) ownedSats.push('sat-none');
+
+const ALL_SATS = [{id:'sat-none', name:'Без спутника', ico:'🚫', price:0}].concat(SATELLITES);
+
+function getSkinObject(id){
+  if(!id) return null;
+  const s = getSkinById(id);
+  if(s) return s;
+  return EXCLUSIVE_SKINS.find(x=>x.id===id) || TITAEV_SKINS.find(x=>x.id===id) || (id===LIMITED_SKIN.id ? LIMITED_SKIN : null);
+}
+function getSatIco(id){
+  const s = ALL_SATS.find(x=>x.id===id);
+  return s ? s.ico : '';
+}
+function getBackIco(id){
+  const b = BACK_ITEMS.find(x=>x.id===id);
+  return b ? b.ico : '';
+}
+function getCarModelById(id){ return CAR_SKINS.find(c=>c.id===id) || CAR_SKINS[0]; }
+
+function saveAll(){
+  try {
+    localStorage.setItem('coins', coins);
+    localStorage.setItem('gold', gold);
+    localStorage.setItem('hp', hp);
+    localStorage.setItem('skin', selected);
+    localStorage.setItem('ownedSkins', JSON.stringify(ownedSkins));
+    localStorage.setItem('ownedCars', JSON.stringify(ownedCars));
+    localStorage.setItem('selectedCar', selectedCar);
+    localStorage.setItem('ownedBundles', JSON.stringify(ownedBundles));
+    localStorage.setItem('ownedBacks', JSON.stringify(ownedBacks));
+    localStorage.setItem('ownedSats', JSON.stringify(ownedSats));
+    localStorage.setItem('selectedSat', selectedSat);
+    localStorage.setItem('selectedBack', selectedBack);
+    localStorage.setItem('selectedEmote', selectedEmote);
+    localStorage.setItem('lastAdTime', lastAdTime);
+    localStorage.setItem('giftDay', giftDay);
+    localStorage.setItem('lastGiftDate', lastGiftDate);
+    localStorage.setItem('pathClaimed', pathClaimed);
+    localStorage.setItem('camMode', camMode);
+  } catch(e){}
+}
+function updateCoinDisplays(){
+  document.getElementById('coinCount').textContent = coins;
+  const c2 = document.getElementById('coinCount2'); if(c2) c2.textContent = coins;
+  const g1 = document.getElementById('goldCount'); if(g1) g1.textContent = gold;
+  const g2 = document.getElementById('goldCount2'); if(g2) g2.textContent = gold;
+  const h1 = document.getElementById('hpCount'); if(h1) h1.textContent = hp;
+  const ph = document.getElementById('pathHp'); if(ph) ph.textContent = hp;
+}
+function show(id){
+  ['menu','locker','index','shop','gifts','path','game'].forEach(s=>{
+    const el = document.getElementById(s);
+    if(el) el.classList.toggle('hidden', s!==id);
+  });
+}
+function showMenu(){ show('menu'); updateCoinDisplays(); }
+function showLocker(){ show('locker'); switchLockerTab('chars'); }
+function showShop(){ show('shop'); switchShopTab('daily'); }
+function showIndex(){ show('index'); renderIndex(); }
+function showGifts(){ show('gifts'); renderGifts(); }
+function showPath(){ show('path'); renderPath(); updateCoinDisplays(); }
+
+function openViewMenu(){
+  document.getElementById('viewMenu').classList.remove('hidden');
+  ['vopt1','vopt2','vopt3'].forEach((id,i)=>{
+    const el = document.getElementById(id);
+    el.classList.toggle('cur', camMode === i+1);
+  });
+}
+function closeViewMenu(){ document.getElementById('viewMenu').classList.add('hidden'); }
+function setCamera(mode){
+  camMode = mode;
+  document.getElementById('camView').textContent = '👁 ' + camMode;
+  saveAll();
+  closeViewMenu();
+}
+
+function renderPath(){
+  const g = document.getElementById('pathGrid'); g.innerHTML='';
+  const frag = document.createDocumentFragment();
+  PATH_LEVELS.forEach(pl=>{
+    const div = document.createElement('div');
+    const claimed = pl.level <= pathClaimed;
+    const isCurrent = pl.level === pathClaimed + 1;
+    const isFinal = pl.level === 30;
+    div.className = 'pnode' + (claimed?' claimed':'') + (isCurrent?' current':'') + (isFinal?' final':'');
+    const lvl = document.createElement('div'); lvl.className='lvl'; lvl.textContent = 'Ур. ' + pl.level;
+    div.appendChild(lvl);
+    const ico = document.createElement('div'); ico.className='ico'; ico.textContent = pl.reward.ico;
+    div.appendChild(ico);
+    const req = document.createElement('div'); req.className='req'; req.textContent = pl.req + ' HP';
+    div.appendChild(req);
+    const rw = document.createElement('div'); rw.className='rw'; rw.textContent = pl.reward.label;
+    div.appendChild(rw);
+    if(!claimed && isCurrent){
+      div.onclick = ()=>{
+        if(hp < pl.req) { alert('Нужно ' + pl.req + ' HP. У тебя ' + hp); return; }
+        const r = pl.reward;
+        if(r.type === 'coins') coins += r.amount;
+        else if(r.type === 'gold') gold += r.amount;
+        else if(r.type === 'back'){
+          const backs = BACK_ITEMS.filter(b => !ownedBacks.includes(b.id) && b.price > 0);
+          if(backs.length) ownedBacks.push(backs[0].id); else coins += 500;
+        } else if(r.type === 'limited'){
+          if(!ownedSkins.includes(LIMITED_SKIN.id)) ownedSkins.push(LIMITED_SKIN.id);
+          alert('🎉 ЛИМИТИРОВАННЫЙ СКИН «Давиииииид» открыт!');
+        }
+        pathClaimed = pl.level;
+        saveAll(); updateCoinDisplays(); renderPath();
+        if(r.type !== 'limited') alert('Награда получена: ' + r.label);
+      };
+    }
+    frag.appendChild(div);
+  });
+  g.appendChild(frag);
+}
+
+let adRunning = false;
+function watchAd(){
+  if(adRunning) return;
+  const now = Date.now();
+  if(now - lastAdTime < AD_COOLDOWN * 1000){
+    const left = Math.ceil((AD_COOLDOWN*1000 - (now - lastAdTime))/1000);
+    alert('Подожди ' + left + ' сек. до следующей рекламы');
+    return;
+  }
+  adRunning = true;
+  const adBox = document.getElementById('adBox');
+  const fill = document.getElementById('adFill');
+  adBox.classList.remove('hidden');
+  fill.style.width = '0%';
+  let t = 0;
+  const iv = setInterval(()=>{
+    t += 0.1; fill.style.width = Math.min(100, t/3*100) + '%';
+    if(t >= 3){
+      clearInterval(iv);
+      coins += AD_REWARD; lastAdTime = Date.now();
+      saveAll(); updateCoinDisplays();
+      adBox.classList.add('hidden'); adRunning = false;
+      alert('+2000🪙 за просмотр рекламы!');
+    }
+  }, 100);
+}
+
+function getTodayStr(){
+  const d = new Date();
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+function renderGifts(){
+  const g = document.getElementById('giftGrid'); g.innerHTML='';
+  document.getElementById('giftDay').textContent = giftDay;
+  const today = getTodayStr();
+  const claimedToday = lastGiftDate === today;
+  const frag = document.createDocumentFragment();
+  for(let d=1; d<=30; d++){
+    const r = GIFT_REWARDS[d-1];
+    const div = document.createElement('div');
+    div.className = 'gift' + (d === giftDay && !claimedToday ? ' today' : '') +
+                    (d < giftDay || (d === giftDay && claimedToday) ? ' claimed' : '') +
+                    ((d % 7 === 0) ? ' big' : '');
+    const ico = document.createElement('div'); ico.className='ico'; ico.textContent = r.ico;
+    div.appendChild(ico);
+    const day = document.createElement('div'); day.className='day'; day.textContent = 'День ' + d;
+    div.appendChild(day);
+    const reward = document.createElement('div'); reward.className='reward'; reward.textContent = r.label;
+    div.appendChild(reward);
+    div.onclick = ()=>{
+      if(d !== giftDay || claimedToday) return;
+      const rw = GIFT_REWARDS[d-1];
+      if(rw.type === 'coins'){ coins += rw.amount; }
+      else if(rw.type === 'gold'){ gold += rw.amount; }
+      else if(rw.type === 'back'){
+        const backs = BACK_ITEMS.filter(b => !ownedBacks.includes(b.id) && b.price > 0);
+        if(backs.length){ ownedBacks.push(backs[0].id); } else { coins += 500; }
+      }
+      lastGiftDate = today; giftDay = Math.min(30, giftDay + 1);
+      saveAll(); updateCoinDisplays(); renderGifts();
+      alert('Подарок получен: ' + rw.label);
+    };
+    frag.appendChild(div);
+  }
+  g.appendChild(frag);
+}
+
+function getDailySkins(){
+  const day = Math.floor(Date.now() / 86400000);
+  const arr = [];
+  let seed = day * 9301 + 49297;
+  const rnd = ()=> { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  const used = new Set();
+  while(arr.length < 6){
+    const idx = Math.floor(rnd() * 200);
+    if(used.has(idx)) continue;
+    used.add(idx);
+    arr.push(makeSkin(idx));
+  }
+  return arr;
+}
+
+let lockerTab = 'chars';
+function switchLockerTab(tab){
+  lockerTab = tab;
+  ['Chars','Cars','Back','Emo','Sat'].forEach(t=>{
+    const el = document.getElementById('ltab'+t);
+    if(el) el.classList.toggle('active', (t==='Chars'&&tab==='chars')||(t==='Cars'&&tab==='cars')||(t==='Back'&&tab==='back')||(t==='Emo'&&tab==='emo')||(t==='Sat'&&tab==='sat'));
+  });
+  renderLocker();
+}
+let shopTab = 'daily';
+function switchShopTab(tab){
+  shopTab = tab;
+  ['Daily','Bundles','Cars','Back','Sat','Cases','Excl'].forEach(t=>{
+    const el = document.getElementById('stab'+t);
+    if(el) el.classList.toggle('active', (t==='Daily'&&tab==='daily')||(t==='Bundles'&&tab==='bundles')||(t==='Cars'&&tab==='cars')||(t==='Back'&&tab==='back')||(t==='Sat'&&tab==='sat')||(t==='Cases'&&tab==='cases')||(t==='Excl'&&tab==='excl'));
+  });
+  renderShop();
+}
+
+function buildCarModel(car, scale){
+  const s = scale || 1;
+  const W = 50 * s, H = 34 * s;
+  const wrap = document.createElement('div');
+  wrap.className = 'carSvg';
+  wrap.style.width = W+'px';
+  wrap.style.height = H+'px';
+
+  const body = document.createElement('div'); body.className='carBody';
+  body.style.height = (H*0.65)+'px';
+  body.style.bottom = '0';
+  body.style.background = `linear-gradient(180deg, ${car.color}, ${car.color2})`;
+  body.style.border = '2px solid #fff';
+  wrap.appendChild(body);
+
+  const roof = document.createElement('div'); roof.className='carRoof';
+  roof.style.width = (W*0.55)+'px';
+  roof.style.height = (H*0.3)+'px';
+  roof.style.left = (W*0.22)+'px';
+  roof.style.bottom = (H*0.6)+'px';
+  roof.style.background = `linear-gradient(180deg, ${car.color}, ${car.color2})`;
+  roof.style.border = '2px solid #fff';
+  wrap.appendChild(roof);
+
+  const win = document.createElement('div'); win.className='carWin';
+  win.style.width = (W*0.4)+'px';
+  win.style.height = (H*0.2)+'px';
+  win.style.left = (W*0.3)+'px';
+  win.style.bottom = (H*0.65)+'px';
+  win.style.background = '#8ad0ff';
+  win.style.border = '1px solid #333';
+  wrap.appendChild(win);
+
+  const wl = document.createElement('div'); wl.className='carWheel carWheelL';
+  wl.style.width = (H*0.35)+'px'; wl.style.height = (H*0.35)+'px';
+  wrap.appendChild(wl);
+  const wr = document.createElement('div'); wr.className='carWheel carWheelR';
+  wr.style.width = (H*0.35)+'px'; wr.style.height = (H*0.35)+'px';
+  wrap.appendChild(wr);
+
+  if(car.model === 'sedan'){
+    const st = document.createElement('div'); st.className='carStripe';
+    st.style.top = (H*0.35)+'px'; st.style.background = car.stripe; st.style.height = (H*0.08)+'px';
+    wrap.appendChild(st);
+  } else if(car.model === 'sport'){
+    const sp = document.createElement('div');
+    sp.style.position='absolute'; sp.style.right='2px'; sp.style.top='-2px';
+    sp.style.width=(W*0.3)+'px'; sp.style.height=(H*0.12)+'px';
+    sp.style.background='#111'; sp.style.borderRadius='2px';
+    wrap.appendChild(sp);
+    const st = document.createElement('div'); st.className='carStripe';
+    st.style.top = (H*0.3)+'px'; st.style.background = car.stripe; st.style.height = (H*0.12)+'px';
+    wrap.appendChild(st);
+  } else if(car.model === 'taxi'){
+    const chk = document.createElement('div');
+    chk.style.position='absolute'; chk.style.left='0'; chk.style.right='0'; chk.style.top=(H*0.35)+'px';
+    chk.style.height=(H*0.15)+'px';
+    chk.style.background = 'repeating-linear-gradient(90deg, #111 0 6px, #fff 6px 12px)';
+    wrap.appendChild(chk);
+    const sign = document.createElement('div');
+    sign.style.position='absolute'; sign.style.left='50%'; sign.style.top='-8px';
+    sign.style.transform='translateX(-50%)'; sign.style.background='#111';
+    sign.style.color='#ffd700'; sign.style.fontSize=(H*0.22)+'px'; sign.style.padding='0 4px';
+    sign.style.borderRadius='3px'; sign.textContent='TAXI';
+    wrap.appendChild(sign);
+  } else if(car.model === 'fly'){
+    const glow = document.createElement('div');
+    glow.style.position='absolute'; glow.style.inset='-4px'; glow.style.borderRadius='12px';
+    glow.style.boxShadow='0 0 14px #00ffff, 0 0 24px #00ffff';
+    wrap.appendChild(glow);
+  } else if(car.model === 'bmw'){
+    const g = document.createElement('div'); g.className='carGrille';
+    g.style.width=(W*0.3)+'px'; g.style.height=(H*0.22)+'px';
+    g.style.bottom=(H*0.05)+'px';
+    g.style.background='repeating-linear-gradient(90deg, #111 0 4px, #ccc 4px 6px)';
+    g.style.borderRadius='3px';
+    wrap.appendChild(g);
+    const st = document.createElement('div'); st.className='carStripe';
+    st.style.top=(H*0.35)+'px'; st.style.background='#fff'; st.style.height=(H*0.08)+'px';
+    wrap.appendChild(st);
+  } else if(car.model === 'vw'){
+    const e = document.createElement('div');
+    e.style.position='absolute'; e.style.left='50%'; e.style.bottom=(H*0.12)+'px';
+    e.style.transform='translateX(-50%)'; e.style.width=(H*0.25)+'px'; e.style.height=(H*0.25)+'px';
+    e.style.borderRadius='50%'; e.style.background='#fff'; e.style.border='2px solid #111';
+    e.style.display='flex'; e.style.alignItems='center'; e.style.justifyContent='center';
+    e.style.fontSize=(H*0.18)+'px'; e.style.fontWeight='bold'; e.textContent='VW';
+    wrap.appendChild(e);
+    const st = document.createElement('div'); st.className='carStripe';
+    st.style.top=(H*0.35)+'px'; st.style.background='#ddd'; st.style.height=(H*0.08)+'px';
+    wrap.appendChild(st);
+  }
+  return wrap;
+}
+
+function buildPreview(skin, size, backIco, satIco){
+  const wrap = document.createElement('div');
+  wrap.className = 'preview';
+  wrap.style.width = size+'px';
+  wrap.style.height = (size*1.8)+'px';
+  if(backIco){
+    const bk = document.createElement('div'); bk.className='p-back'; bk.textContent = backIco;
+    bk.style.top = (size*0.4)+'px';
+    wrap.appendChild(bk);
+  }
+  if(satIco && satIco !== '🚫'){
+    const st = document.createElement('div'); st.className='p-sat'; st.textContent = satIco;
+    wrap.appendChild(st);
+  }
+  const body = document.createElement('div'); body.className='p-body';
+  body.style.width = (size*0.62)+'px'; body.style.height = (size*0.55)+'px';
+  body.style.top = (size*0.52)+'px';
+  body.style.background = `radial-gradient(circle at 40% 30%, ${skin.bodyColor}, #000 90%)`;
+  wrap.appendChild(body);
+  const armL = document.createElement('div'); armL.className='p-arm';
+  armL.style.width = (size*0.16)+'px'; armL.style.height = (size*0.5)+'px';
+  armL.style.left = (size*0.05)+'px'; armL.style.top = (size*0.55)+'px';
+  armL.style.background = skin.bodyColor; wrap.appendChild(armL);
+  const armR = document.createElement('div'); armR.className='p-arm';
+  armR.style.width = (size*0.16)+'px'; armR.style.height = (size*0.5)+'px';
+  armR.style.right = (size*0.05)+'px'; armR.style.top = (size*0.55)+'px';
+  armR.style.background = skin.bodyColor; wrap.appendChild(armR);
+  const legL = document.createElement('div'); legL.className='p-leg';
+  legL.style.width = (size*0.22)+'px'; legL.style.height = (size*0.5)+'px';
+  legL.style.left = (size*0.2)+'px'; legL.style.bottom='0';
+  legL.style.background = skin.bodyColor; wrap.appendChild(legL);
+  const legR = document.createElement('div'); legR.className='p-leg';
+  legR.style.width = (size*0.22)+'px'; legR.style.height = (size*0.5)+'px';
+  legR.style.right = (size*0.2)+'px'; legR.style.bottom='0';
+  legR.style.background = skin.bodyColor; wrap.appendChild(legR);
+  const head = document.createElement('div'); head.className='p-head';
+  head.style.width = (size*0.55)+'px'; head.style.height = (size*0.55)+'px';
+  head.style.background = `radial-gradient(circle at 35% 30%, ${skin.headColor}, #000 90%)`;
+  wrap.appendChild(head);
+  const eyes = document.createElement('div'); eyes.className='p-eyes';
+  eyes.style.top = (size*0.18)+'px'; eyes.style.gap = (size*0.14)+'px';
+  const e1 = document.createElement('div'); e1.className='p-eye';
+  e1.style.width=(size*0.1)+'px'; e1.style.height=(size*0.12)+'px'; e1.style.background=skin.eyeColor;
+  const e2 = e1.cloneNode(); eyes.appendChild(e1); eyes.appendChild(e2); wrap.appendChild(eyes);
+  if(skin.hat && skin.hat !== 'none'){
+    const h = document.createElement('div'); h.className='p-hat';
+    h.style.width=(size*0.6)+'px'; h.style.height=(size*0.25)+'px';
+    h.style.top = (skin.hat === 'crown' || skin.hat === 'horns' || skin.hat === 'ears') ? (-size*0.18)+'px' : (size*0.02)+'px';
+    if(skin.hat === 'crown'){ h.style.background='#ffd700'; h.style.clipPath='polygon(0 100%, 15% 30%, 30% 65%, 50% 0%, 70% 65%, 85% 30%, 100% 100%)'; }
+    else if(skin.hat === 'horns'){ h.style.background='#660000'; h.style.clipPath='polygon(0 100%, 15% 20%, 30% 65%, 50% 0%, 70% 65%, 85% 20%, 100% 100%)'; }
+    else if(skin.hat === 'ears'){ h.style.background='#c06000'; h.style.clipPath='polygon(0 100%, 20% 15%, 40% 70%, 60% 70%, 80% 15%, 100% 100%)'; }
+    else if(skin.hat === 'cap'){ h.style.background=skin.bodyColor; h.style.borderRadius='50% 50% 0 0'; }
+    else if(skin.hat === 'helmet'){ h.style.background='#888'; h.style.borderRadius='50%'; }
+    else if(skin.hat === 'halo'){ h.style.background='transparent'; h.style.border='3px solid '+skin.headColor; h.style.borderRadius='50%'; }
+    else if(skin.hat === 'band'){ h.style.background='#e0e0e0'; h.style.borderRadius='2px'; }
+    wrap.appendChild(h);
+  }
+  return wrap;
+}
+
+function buildPerson(skin, size, backIco, satIco){
+  const wrap = document.createElement('div');
+  wrap.className = 'unit';
+  wrap.style.width = size+'px';
+  wrap.style.height = (size*1.8)+'px';
+  const shadow = document.createElement('div'); shadow.className='shadow'; wrap.appendChild(shadow);
+  if(backIco){
+    const bk = document.createElement('div'); bk.className='back'; bk.textContent = backIco;
+    bk.style.top = (size*0.4)+'px';
+    wrap.appendChild(bk);
+  }
+  if(satIco && satIco !== '🚫'){
+    const st = document.createElement('div'); st.className='sat'; st.textContent = satIco;
+    st.style.left = '50%'; st.style.top = (size*0.2)+'px';
+    wrap.appendChild(st);
+  }
+  const body = document.createElement('div'); body.className='body';
+  body.style.width = (size*0.62)+'px'; body.style.height = (size*0.55)+'px';
+  body.style.top = (size*0.52)+'px';
+  body.style.background = `radial-gradient(circle at 40% 30%, ${skin.bodyColor}, #000 90%)`;
+  wrap.appendChild(body);
+  const armL = document.createElement('div'); armL.className='arm';
+  armL.style.width = (size*0.16)+'px'; armL.style.height = (size*0.5)+'px';
+  armL.style.left = (size*0.05)+'px'; armL.style.top = (size*0.55)+'px';
+  armL.style.background = skin.bodyColor; wrap.appendChild(armL);
+  const armR = document.createElement('div'); armR.className='arm';
+  armR.style.width = (size*0.16)+'px'; armR.style.height = (size*0.5)+'px';
+  armR.style.right = (size*0.05)+'px'; armR.style.top = (size*0.55)+'px';
+  armR.style.background = skin.bodyColor; wrap.appendChild(armR);
+  const legL = document.createElement('div'); legL.className='leg';
+  legL.style.width = (size*0.22)+'px'; legL.style.height = (size*0.5)+'px';
+  legL.style.left = (size*0.2)+'px'; legL.style.bottom='0';
+  legL.style.background = skin.bodyColor; wrap.appendChild(legL);
+  const legR = document.createElement('div'); legR.className='leg';
+  legR.style.width = (size*0.22)+'px'; legR.style.height = (size*0.5)+'px';
+  legR.style.right = (size*0.2)+'px'; legR.style.bottom='0';
+  legR.style.background = skin.bodyColor; wrap.appendChild(legR);
+  const head = document.createElement('div'); head.className='head';
+  head.style.width = (size*0.55)+'px'; head.style.height = (size*0.55)+'px';
+  head.style.background = `radial-gradient(circle at 35% 30%, ${skin.headColor}, #000 90%)`;
+  wrap.appendChild(head);
+  const eyes = document.createElement('div');
+  eyes.style.position='absolute'; eyes.style.top=(size*0.18)+'px';
+  eyes.style.left='50%'; eyes.style.transform='translateX(-50%)';
+  eyes.style.display='flex'; eyes.style.gap=(size*0.14)+'px';
+  const e1 = document.createElement('div');
+  e1.style.width=(size*0.1)+'px'; e1.style.height=(size*0.12)+'px';
+  e1.style.borderRadius='50%'; e1.style.background=skin.eyeColor;
+  const e2 = e1.cloneNode(); eyes.appendChild(e1); eyes.appendChild(e2); wrap.appendChild(eyes);
+  if(skin.hat && skin.hat !== 'none'){
+    const h = document.createElement('div');
+    h.style.position='absolute'; h.style.left='50%'; h.style.transform='translateX(-50%)'; h.style.zIndex='5';
+    h.style.width=(size*0.6)+'px'; h.style.height=(size*0.25)+'px';
+    h.style.top = (skin.hat === 'crown' || skin.hat === 'horns' || skin.hat === 'ears') ? (-size*0.18)+'px' : (size*0.02)+'px';
+    if(skin.hat === 'crown'){ h.style.background='#ffd700'; h.style.clipPath='polygon(0 100%, 15% 30%, 30% 65%, 50% 0%, 70% 65%, 85% 30%, 100% 100%)'; }
+    else if(skin.hat === 'horns'){ h.style.background='#660000'; h.style.clipPath='polygon(0 100%, 15% 20%, 30% 65%, 50% 0%, 70% 65%, 85% 20%, 100% 100%)'; }
+    else if(skin.hat === 'ears'){ h.style.background='#c06000'; h.style.clipPath='polygon(0 100%, 20% 15%, 40% 70%, 60% 70%, 80% 15%, 100% 100%)'; }
+    else if(skin.hat === 'cap'){ h.style.background=skin.bodyColor; h.style.borderRadius='50% 50% 0 0'; }
+    else if(skin.hat === 'helmet'){ h.style.background='#888'; h.style.borderRadius='50%'; }
+    else if(skin.hat === 'halo'){ h.style.background='transparent'; h.style.border='3px solid '+skin.headColor; h.style.borderRadius='50%'; }
+    else if(skin.hat === 'band'){ h.style.background='#e0e0e0'; h.style.borderRadius='2px'; }
+    wrap.appendChild(h);
+  }
+  if(skin.limited) wrap.style.filter = 'drop-shadow(0 0 10px #ff00ff)';
+  return wrap;
+}
+
+let viewerItem = null;
+function openViewer(type, id){
+  viewerItem = {type, id};
+  const spin = document.getElementById('viewerSpin');
+  spin.innerHTML = '';
+  let title = '';
+  if(type === 'skin'){
+    const s = getSkinObject(id); if(!s) return;
+    spin.appendChild(buildPreview(s, 50, getBackIco(selectedBack), getSatIco(selectedSat)));
+    title = s.name + (s.exclusive ? ' 🟡' : '') + (s.limited ? ' 👑' : '') + (s.family ? ' 👑' : '');
+  } else if(type === 'car'){
+    const c = CAR_SKINS.find(x=>x.id===id); if(!c) return;
+    spin.appendChild(buildCarModel(c, 2.2));
+    title = c.name;
+  } else if(type === 'back'){
+    const b = BACK_ITEMS.find(x=>x.id===id); if(!b) return;
+    const ico = document.createElement('div');
+    ico.style.fontSize='80px'; ico.textContent = b.ico || '🚫';
+    spin.appendChild(ico); title = b.name;
+  } else if(type === 'emote'){
+    const e = EMOTES.find(x=>x.id===id); if(!e) return;
+    const ico = document.createElement('div');
+    ico.style.fontSize='80px'; ico.textContent = e.ico;
+    spin.appendChild(ico); title = e.name;
+  } else if(type === 'sat'){
+    const s = ALL_SATS.find(x=>x.id===id); if(!s) return;
+    const ico = document.createElement('div');
+    ico.style.fontSize='80px'; ico.textContent = s.ico || '🚫';
+    spin.appendChild(ico); title = s.name;
+  }
+  document.getElementById('viewerName').textContent = title;
+  document.getElementById('viewer').classList.remove('hidden');
+}
+function closeViewer(){ document.getElementById('viewer').classList.add('hidden'); viewerItem = null; }
+function viewerSelect(){
+  if(!viewerItem) return;
+  if(viewerItem.type === 'skin'){ if(!ownedSkins.includes(viewerItem.id)) return; selected = viewerItem.id; }
+  else if(viewerItem.type === 'car'){ if(!ownedCars.includes(viewerItem.id)) return; selectedCar = viewerItem.id; }
+  else if(viewerItem.type === 'back'){ if(!ownedBacks.includes(viewerItem.id)) return; selectedBack = viewerItem.id; }
+  else if(viewerItem.type === 'emote'){ selectedEmote = viewerItem.id; }
+  else if(viewerItem.type === 'sat'){ if(!ownedSats.includes(viewerItem.id)) return; selectedSat = viewerItem.id; }
+  saveAll(); closeViewer();
+  if(!document.getElementById('locker').classList.contains('hidden')) renderLocker();
+  if(!document.getElementById('index').classList.contains('hidden')) renderIndex();
+}
+
+function renderLocker(){
+  const g = document.getElementById('lockerGrid'); g.innerHTML='';
+  const frag = document.createDocumentFragment();
+  if(lockerTab === 'chars'){
+    ownedSkins.forEach(sid=>{
+      const s = getSkinObject(sid); if(!s) return;
+      const d = document.createElement('div');
+      d.className = 'card' + (selected===s.id?' sel':'');
+      const preview = document.createElement('div');
+      preview.style.width='42px'; preview.style.height='50px'; preview.style.margin='0 auto';
+      preview.appendChild(buildPreview(s, 20, getBackIco(selectedBack), getSatIco(selectedSat)));
+      d.appendChild(preview);
+      const b = document.createElement('b'); b.textContent = s.name + (s.exclusive?'🟡':'') + (s.limited?'👑':'') + (s.family?'👑':''); d.appendChild(b);
+      const sm = document.createElement('small'); sm.textContent = selected===s.id?'✅':'👆'; d.appendChild(sm);
+      d.onclick = ()=> openViewer('skin', s.id);
+      frag.appendChild(d);
+    });
+  } else if(lockerTab === 'cars'){
+    CAR_SKINS.forEach(c=>{
+      if(!ownedCars.includes(c.id)) return;
+      const d = document.createElement('div');
+      d.className = 'card' + (selectedCar===c.id?' sel':'');
+      const carBox = document.createElement('div');
+      carBox.style.width='42px'; carBox.style.height='32px'; carBox.style.margin='0 auto';
+      carBox.appendChild(buildCarModel(c, 0.8));
+      d.appendChild(carBox);
+      const b = document.createElement('b'); b.textContent = c.name; d.appendChild(b);
+      const sm = document.createElement('small'); sm.textContent = selectedCar===c.id?'✅':'👆'; d.appendChild(sm);
+      d.onclick = ()=> openViewer('car', c.id);
+      frag.appendChild(d);
+    });
+  } else if(lockerTab === 'back'){
+    BACK_ITEMS.forEach(bk=>{
+      if(!ownedBacks.includes(bk.id)) return;
+      const d = document.createElement('div');
+      d.className = 'card' + (selectedBack===bk.id?' sel':'');
+      const ico = document.createElement('div');
+      ico.style.width='42px'; ico.style.height='42px'; ico.style.margin='0 auto';
+      ico.style.display='flex'; ico.style.alignItems='center'; ico.style.justifyContent='center';
+      ico.style.fontSize='26px'; ico.textContent = bk.ico || '🚫';
+      d.appendChild(ico);
+      const b = document.createElement('b'); b.textContent = bk.name; d.appendChild(b);
+      const sm = document.createElement('small'); sm.textContent = selectedBack===bk.id?'✅':'👆'; d.appendChild(sm);
+      d.onclick = ()=> openViewer('back', bk.id);
+      frag.appendChild(d);
+    });
+  } else if(lockerTab === 'emo'){
+    EMOTES.forEach(e=>{
+      const d = document.createElement('div');
+      d.className = 'card' + (selectedEmote===e.id?' sel':'');
+      const ico = document.createElement('div');
+      ico.style.width='42px'; ico.style.height='42px'; ico.style.margin='0 auto';
+      ico.style.display='flex'; ico.style.alignItems='center'; ico.style.justifyContent='center';
+      ico.style.fontSize='26px'; ico.textContent = e.ico;
+      d.appendChild(ico);
+      const b = document.createElement('b'); b.textContent = e.name; d.appendChild(b);
+      const sm = document.createElement('small'); sm.textContent = selectedEmote===e.id?'✅':'👆'; d.appendChild(sm);
+      d.onclick = ()=> openViewer('emote', e.id);
+      frag.appendChild(d);
+    });
+  } else if(lockerTab === 'sat'){
+    ALL_SATS.forEach(s=>{
+      if(!ownedSats.includes(s.id)) return;
+      const d = document.createElement('div');
+      d.className = 'card' + (selectedSat===s.id?' sel':'');
+      const ico = document.createElement('div');
+      ico.style.width='42px'; ico.style.height='42px'; ico.style.margin='0 auto';
+      ico.style.display='flex'; ico.style.alignItems='center'; ico.style.justifyContent='center';
+      ico.style.fontSize='26px'; ico.textContent = s.ico || '🚫';
+      d.appendChild(ico);
+      const b = document.createElement('b'); b.textContent = s.name; d.appendChild(b);
+      const sm = document.createElement('small'); sm.textContent = selectedSat===s.id?'✅':'👆'; d.appendChild(sm);
+      d.onclick = ()=> openViewer('sat', s.id);
+      frag.appendChild(d);
+    });
+  }
+  g.appendChild(frag);
+}
+
+let indexShown = 50;
+function renderIndex(){
+  indexShown = 50;
+  const g = document.getElementById('indexGrid'); g.innerHTML='';
+  renderIndexBatch(0, indexShown);
+  const btn = document.getElementById('indexMoreBtn');
+  if(btn) btn.style.display = (indexShown < TOTAL_SKINS) ? 'inline-block' : 'none';
+}
+function renderIndexMore(){
+  const start = indexShown;
+  indexShown += 50;
+  renderIndexBatch(start, Math.min(indexShown, TOTAL_SKINS));
+  const btn = document.getElementById('indexMoreBtn');
+  if(btn) btn.style.display = (indexShown < TOTAL_SKINS) ? 'inline-block' : 'none';
+}
+function renderIndexBatch(from, to){
+  const g = document.getElementById('indexGrid');
+  const frag = document.createDocumentFragment();
+  for(let i=from; i<to; i++){
+    const s = makeSkin(i);
+    const owned = ownedSkins.includes(s.id);
+    const d = document.createElement('div');
+    d.className = 'card' + (selected===s.id?' sel':'') + (owned?'':' locked');
+    const preview = document.createElement('div');
+    preview.style.width='42px'; preview.style.height='50px'; preview.style.margin='0 auto';
+    preview.appendChild(buildPreview(s, 20, owned ? getBackIco(selectedBack) : '', owned ? getSatIco(selectedSat) : ''));
+    d.appendChild(preview);
+    const b = document.createElement('b'); b.textContent = s.name; d.appendChild(b);
+    const sm = document.createElement('small');
+    sm.textContent = owned?'✅':'🪙'+s.price;
+    d.appendChild(sm);
+    d.onclick = ()=> openViewer('skin', s.id);
+    frag.appendChild(d);
+  }
+  g.appendChild(frag);
+}
+
+function renderShop(){
+  const c = document.getElementById('shopContent'); c.innerHTML='';
+  if(shopTab === 'daily'){
+    const daily = getDailySkins();
+    daily.forEach(s=>{
+      const owned = ownedSkins.includes(s.id);
+      const div = document.createElement('div');
+      div.className = 'bundle' + (owned?' owned':'');
+      const preview = document.createElement('div');
+      preview.style.width='34px'; preview.style.height='40px';
+      preview.appendChild(buildPreview(s, 17));
+      div.appendChild(preview);
+      const info = document.createElement('div'); info.className='info';
+      info.innerHTML = `<b>${s.name}</b><small>Скин дня</small>`;
+      div.appendChild(info);
+      const price = document.createElement('div'); price.className='price'; price.textContent = owned?'✅':'🪙 '+s.price;
+      div.appendChild(price);
+      const btn = document.createElement('button'); btn.className='buyBtn'; btn.type='button';
+      btn.textContent = owned?'КУПЛЕНО':'КУПИТЬ';
+      btn.onclick = ()=>{
+        if(owned) return;
+        if(coins < s.price) return;
+        coins -= s.price; ownedSkins.push(s.id); saveAll(); updateCoinDisplays(); renderShop();
+      };
+      div.appendChild(btn);
+      c.appendChild(div);
+    });
+  } else if(shopTab === 'bundles'){
+    BUNDLES.forEach(b=>{
+      const owned = ownedBundles.includes(b.id);
+      const div = document.createElement('div');
+      div.className = 'bundle' + (owned?' owned':'');
+      const icons = document.createElement('div'); icons.className='icons';
+      b.skins.forEach(sid=>{
+        const s = getSkinObject(sid); if(!s) return;
+        const mini = document.createElement('div'); mini.className='mini';
+        mini.appendChild(buildPreview(s, 13));
+        icons.appendChild(mini);
+      });
+      div.appendChild(icons);
+      const info = document.createElement('div'); info.className='info';
+      let desc = b.skins.length + ' скин.';
+      if(b.cars) desc += ' + ' + b.cars.length + ' машин';
+      if(b.sats) desc += ' + спутник';
+      info.innerHTML = `<b>${b.name}</b><small>${desc}</small>`;
+      div.appendChild(info);
+      const price = document.createElement('div'); price.className='price'; price.textContent = owned?'✅':'🪙 '+b.price;
+      div.appendChild(price);
+      const btn = document.createElement('button'); btn.className='buyBtn'; btn.type='button';
+      btn.textContent = owned?'КУПЛЕНО':'КУПИТЬ';
+      btn.onclick = ()=>{
+        if(owned) return;
+        if(coins < b.price) return;
+        coins -= b.price; ownedBundles.push(b.id);
+        b.skins.forEach(sid=>{ if(!ownedSkins.includes(sid)) ownedSkins.push(sid); });
+        if(b.cars) b.cars.forEach(cid=>{ if(!ownedCars.includes(cid)) ownedCars.push(cid); });
+        if(b.sats) b.sats.forEach(sid=>{ if(!ownedSats.includes(sid)) ownedSats.push(sid); });
+        saveAll(); updateCoinDisplays(); renderShop();
+        if(b.id === 'b-titaev') alert('👑 Набор «Семья Титаевых» куплен!');
+      };
+      div.appendChild(btn);
+      c.appendChild(div);
+    });
+  } else if(shopTab === 'cars'){
+    CAR_SKINS.forEach(cs=>{
+      const owned = ownedCars.includes(cs.id);
+      const div = document.createElement('div');
+      div.className = 'bundle' + (owned?' owned':'');
+      const preview = document.createElement('div');
+      preview.style.width='50px'; preview.style.height='40px';
+      preview.style.display='flex'; preview.style.alignItems='center'; preview.style.justifyContent='center';
+      preview.appendChild(buildCarModel(cs, 0.9));
+      div.appendChild(preview);
+      const info = document.createElement('div'); info.className='info';
+      info.innerHTML = `<b>${cs.name}</b><small>${cs.family?'Из набора Титаевых':'Модель: '+cs.model}</small>`;
+      div.appendChild(info);
+      const price = document.createElement('div'); price.className='price'; price.textContent = owned?'✅':'🪙 '+cs.price;
+      div.appendChild(price);
+      const btn = document.createElement('button'); btn.className='buyBtn'; btn.type='button';
+      btn.textContent = owned?'ВЫБРАТЬ':'КУПИТЬ';
+      btn.onclick = ()=>{
+        if(!owned){
+          if(cs.family){ alert('Эта машина только в наборе «Семья Титаевых»!'); return; }
+          if(coins < cs.price) return; coins -= cs.price; ownedCars.push(cs.id); selectedCar = cs.id;
+        }
+        else { selectedCar = cs.id; }
+        saveAll(); updateCoinDisplays(); renderShop();
+      };
+      div.appendChild(btn);
+      c.appendChild(div);
+    });
+  } else if(shopTab === 'back'){
+    BACK_ITEMS.forEach(bk=>{
+      const owned = ownedBacks.includes(bk.id);
+      const div = document.createElement('div');
+      div.className = 'bundle' + (owned?' owned':'');
+      const preview = document.createElement('div');
+      preview.style.width='44px'; preview.style.height='38px';
+      preview.style.display='flex'; preview.style.alignItems='center'; preview.style.justifyContent='center';
+      preview.style.fontSize='24px'; preview.textContent = bk.ico || '🚫';
+      div.appendChild(preview);
+      const info = document.createElement('div'); info.className='info';
+      info.innerHTML = `<b>${bk.name}</b><small>Украшение на спину</small>`;
+      div.appendChild(info);
+      const price = document.createElement('div'); price.className='price'; price.textContent = owned?'✅':'🪙 '+bk.price;
+      div.appendChild(price);
+      const btn = document.createElement('button'); btn.className='buyBtn'; btn.type='button';
+      btn.textContent = owned?'ВЫБРАТЬ':'КУПИТЬ';
+      btn.onclick = ()=>{
+        if(!owned){ if(coins < bk.price) return; coins -= bk.price; ownedBacks.push(bk.id); selectedBack = bk.id; }
+        else { selectedBack = bk.id; }
+        saveAll(); updateCoinDisplays(); renderShop();
+      };
+      div.appendChild(btn);
+      c.appendChild(div);
+    });
+  } else if(shopTab === 'sat'){
+    ALL_SATS.forEach(s=>{
+      if(s.id === 'sat-none') return;
+      const owned = ownedSats.includes(s.id);
+      const div = document.createElement('div');
+      div.className = 'bundle' + (owned?' owned':'');
+      const preview = document.createElement('div');
+      preview.style.width='44px'; preview.style.height='38px';
+      preview.style.display='flex'; preview.style.alignItems='center'; preview.style.justifyContent='center';
+      preview.style.fontSize='24px'; preview.textContent = s.ico || '🚫';
+      div.appendChild(preview);
+      const info = document.createElement('div'); info.className='info';
+      info.innerHTML = `<b>${s.name}</b><small>${s.family?'Спутник из набора Титаевых':'Летает вокруг персонажа'}</small>`;
+      div.appendChild(info);
+      const price = document.createElement('div'); price.className='price'; price.textContent = owned?'✅':'🪙 '+s.price;
+      div.appendChild(price);
+      const btn = document.createElement('button'); btn.className='buyBtn'; btn.type='button';
+      btn.textContent = owned?'ВЫБРАТЬ':'КУПИТЬ';
+      btn.onclick = ()=>{
+        if(!owned){
+          if(s.family){ alert('Этот спутник только в наборе «Семья Титаевых»!'); return; }
+          if(coins < s.price) return; coins -= s.price; ownedSats.push(s.id); selectedSat = s.id;
+        }
+        else { selectedSat = s.id; }
+        saveAll(); updateCoinDisplays(); renderShop();
+      };
+      div.appendChild(btn);
+      c.appendChild(div);
+    });
+  } else if(shopTab === 'cases'){
+    const cases = [
+      {id:'case-skin', name:'Кейс скинов', ico:'🎁', desc:'Случайный скин'},
+      {id:'case-car',  name:'Кейс машин',  ico:'🚗', desc:'Случайный скин на машину'},
+      {id:'case-back', name:'Кейс рюкзаков', ico:'🎒', desc:'Случайный рюкзак'},
+    ];
+    cases.forEach(cs=>{
+      const div = document.createElement('div');
+      div.className = 'bundle';
+      const ico = document.createElement('div');
+      ico.style.width='44px'; ico.style.height='38px';
+      ico.style.display='flex'; ico.style.alignItems='center'; ico.style.justifyContent='center';
+      ico.style.fontSize='28px'; ico.textContent = cs.ico;
+      div.appendChild(ico);
+      const info = document.createElement('div'); info.className='info';
+      info.innerHTML = `<b>${cs.name}</b><small>${cs.desc}</small>`;
+      div.appendChild(info);
+      const price = document.createElement('div'); price.className='price'; price.textContent = '🪙 '+CASE_PRICE;
+      div.appendChild(price);
+      const btn = document.createElement('button'); btn.className='buyBtn'; btn.type='button';
+      btn.textContent = 'ОТКРЫТЬ';
+      btn.onclick = ()=> openCase(cs.id);
+      div.appendChild(btn);
+      c.appendChild(div);
+    });
+  } else if(shopTab === 'excl'){
+    EXCLUSIVE_SKINS.forEach(s=>{
+      const owned = ownedSkins.includes(s.id);
+      const div = document.createElement('div');
+      div.className = 'bundle' + (owned?' owned':'');
+      const preview = document.createElement('div');
+      preview.style.width='34px'; preview.style.height='40px';
+      preview.appendChild(buildPreview(s, 17));
+      div.appendChild(preview);
+      const info = document.createElement('div'); info.className='info';
+      info.innerHTML = `<b>${s.name} 🟡</b><small>Эксклюзивный скин</small>`;
+      div.appendChild(info);
+      const price = document.createElement('div'); price.className='price'; price.textContent = owned?'✅':'🟡 '+s.price;
+      div.appendChild(price);
+      const btn = document.createElement('button'); btn.className='buyBtn'; btn.type='button';
+      btn.textContent = owned?'КУПЛЕНО':'КУПИТЬ';
+      btn.onclick = ()=>{
+        if(owned) return;
+        if(gold < s.price) return;
+        gold -= s.price; ownedSkins.push(s.id); saveAll(); updateCoinDisplays(); renderShop();
+      };
+      div.appendChild(btn);
+      c.appendChild(div);
+    });
+  }
+}
+
+let caseOpening = false;
+function openCase(caseId){
+  if(caseOpening) return;
+  if(coins < CASE_PRICE){ alert('Не хватает монет! Нужно ' + CASE_PRICE + '🪙'); return; }
+  caseOpening = true;
+  coins -= CASE_PRICE; saveAll(); updateCoinDisplays();
+  const box = document.getElementById('caseBox');
+  const icon = document.getElementById('caseIcon');
+  const res = document.getElementById('caseResult');
+  const closeBtn = document.getElementById('caseCloseBtn');
+  box.classList.remove('hidden');
+  icon.textContent = caseId === 'case-car' ? '🚗' : (caseId === 'case-back' ? '🎒' : '🎁');
+  res.textContent = 'Открываем...';
+  closeBtn.style.display = 'none';
+  setTimeout(()=>{
+    let resultText = '';
+    if(caseId === 'case-skin'){
+      const idx = Math.floor(Math.random() * 1000) + 1;
+      const pick = makeSkin(idx);
+      if(ownedSkins.includes(pick.id)){ coins += 1000; resultText = `Повтор: ${pick.name} (+1000🪙)`; }
+      else { ownedSkins.push(pick.id); resultText = `🎉 Новый скин: ${pick.name}!`; }
+      if(Math.random() < 0.2){ gold += 10; resultText += ' +10🟡'; }
+    } else if(caseId === 'case-car'){
+      const pool = CAR_SKINS.filter(c => c.price > 0);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if(ownedCars.includes(pick.id)){ coins += 1000; resultText = `Повтор: ${pick.name} (+1000🪙)`; }
+      else { ownedCars.push(pick.id); resultText = `🎉 Новая машина: ${pick.name}!`; }
+    } else if(caseId === 'case-back'){
+      const pool = BACK_ITEMS.filter(b => b.price > 0);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if(ownedBacks.includes(pick.id)){ coins += 1000; resultText = `Повтор: ${pick.name} (+1000🪙)`; }
+      else { ownedBacks.push(pick.id); resultText = `🎉 Новый рюкзак: ${pick.name}!`; }
+    }
+    saveAll(); updateCoinDisplays();
+    res.textContent = resultText;
+    icon.textContent = '✨';
+    closeBtn.style.display = 'inline-block';
+    caseOpening = false;
+  }, 1500);
+}
+function closeCase(){ document.getElementById('caseBox').classList.add('hidden'); }
+
+function doEmote(){
+  if(!player || !player.alive || player.inPlane) return;
+  const e = EMOTES.find(x=>x.id===selectedEmote) || EMOTES[0];
+  const el = document.createElement('div');
+  el.className = 'emotion'; el.textContent = e.ico;
+  el.style.left = player.x+'px'; el.style.top = (player.y - 30)+'px';
+  unitsEl.appendChild(el);
+  setTimeout(()=>el.remove(), 2000);
+}
+
+// ===== ОСНОВНАЯ ИГРА =====
+const gameEl = document.getElementById('game');
+const worldEl = document.getElementById('world');
+const unitsEl = document.getElementById('units');
+const zoneEl = document.getElementById('zone');
+const minimap = document.getElementById('minimap');
+const feedEl = document.getElementById('feed');
+const planeEl = document.getElementById('plane');
+const jumpBtn = document.getElementById('jumpBtn');
+let W=0,H=0, player, bots, bullets, chests, weaponBoxes, medkits, armors, walls, vehicles, barrels, zone, running=false, lastT=0, raf=null;
+let buffTimer = 0, frameCount = 0, boomCount = 0, lastCamX=-999, lastCamY=-999;
+let plane = { x:0, y:0, vx:0, vy:0, active:false, t:0, duration:0 };
+let wallCount = 0;
+
+function tryLandscape(){ try { if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape'); } catch(e){} }
+tryLandscape();
+
+function resize(){
+  const r = gameEl.getBoundingClientRect();
+  W = r.width || window.innerWidth || 800;
+  H = r.height || window.innerHeight || 400;
+  worldEl.style.width = WORLD_W+'px';
+  worldEl.style.height = WORLD_H+'px';
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', ()=>{ setTimeout(resize, 300); });
+
+function makeSimpleEl(cls, size, text){
+  const el = document.createElement('div');
+  el.className = cls;
+  el.style.width = size+'px';
+  el.style.height = size+'px';
+  if(text) el.textContent = text;
+  unitsEl.appendChild(el);
+  return el;
+}
+function boom(x,y){
+  if(boomCount >= 3) return;
+  boomCount++;
+  const b = document.createElement('div');
+  b.className='boom';
+  b.style.left=x+'px'; b.style.top=y+'px';
+  unitsEl.appendChild(b);
+  setTimeout(()=>{ b.remove(); boomCount--; }, 180);
+}
+function floatText(x,y,txt){
+  const f = document.createElement('div');
+  f.className='float'; f.textContent=txt;
+  f.style.left=x+'px'; f.style.top=y+'px';
+  unitsEl.appendChild(f);
+  setTimeout(()=>f.remove(), 800);
+}
+function feed(txt){
+  const d = document.createElement('div');
+  d.textContent = txt;
+  feedEl.appendChild(d);
+  setTimeout(()=>d.remove(), 3000);
+  while(feedEl.children.length>4) feedEl.removeChild(feedEl.firstChild);
+}
+
+function updateWeaponBtn(){
+  const w = WEAPONS[curWeapon];
+  document.getElementById('wIco').textContent = w.ico;
+  document.getElementById('wName').textContent = w.name;
+  document.getElementById('wAmmo').textContent = '∞';
+}
+function switchWeapon(){ curWeapon = (curWeapon + 1) % WEAPONS.length; updateWeaponBtn(); }
+
+function randSpawn(exclude, minDist){
+  for(let tries=0; tries<30; tries++){
+    const x = 100 + Math.random()*(WORLD_W-200);
+    const y = 100 + Math.random()*(WORLD_H-200);
+    let ok = true;
+    for(const e of exclude){
+      if(Math.abs(e.x-x) < minDist && Math.abs(e.y-y) < minDist){ ok=false; break; }
+    }
+    if(ok) return {x,y};
+  }
+  return {x:100+Math.random()*(WORLD_W-200), y:100+Math.random()*(WORLD_H-200)};
+}
+
+const BIOMES = [
+  {x:1000, y:800,  r:900, c:'#3a8a3a'},
+  {x:5000, y:800,  r:1000, c:'#c8b060'},
+  {x:3000, y:2500, r:800, c:'#3a90c0'},
+  {x:5200, y:3400, r:900, c:'#2a4a2a'},
+  {x:800,  y:3400, r:800, c:'#6a8a3a'},
+  {x:2000, y:500,  r:700, c:'#a0c8e0'},
+  {x:4500, y:2000, r:700, c:'#8a5a3a'},
+  {x:2000, y:3500, r:700, c:'#5a8a6a'},
+];
+const WATER = [{x:3000, y:2500, r:800}];
+function isInWater(x,y){
+  for(const w of WATER){
+    const dx=x-w.x, dy=y-w.y;
+    if(dx*dx+dy*dy < w.r*w.r) return true;
+  }
+  return false;
+}
+
+let wallHoldTimer = null;
+const MAX_WALLS = 20;
+function buildWall(){
+  if(!running || !player || !player.alive || player.inPlane) return;
+  if(wallCount >= MAX_WALLS) return;
+  let ang = Math.atan2(joyY, joyX);
+  if(Math.abs(joyX) < 0.1 && Math.abs(joyY) < 0.1){ ang = player.lastAng || 0; }
+  else { player.lastAng = ang; }
+  const dist = 46;
+  const wx = player.x + Math.cos(ang)*dist;
+  const wy = player.y + Math.sin(ang)*dist;
+  for(const w of walls){
+    if(Math.abs(w.x-wx) < 38 && Math.abs(w.y-wy) < 38) return;
+  }
+  const w = { x:wx, y:wy, hp:100, ang, w:70, h:18 };
+  w.el = document.createElement('div');
+  w.el.className = 'wall';
+  w.el.style.width = w.w+'px';
+  w.el.style.height = w.h+'px';
+  w.el.style.left = w.x+'px';
+  w.el.style.top = w.y+'px';
+  w.el.style.transform = `translate(-50%,-50%) rotate(${ang}rad)`;
+  unitsEl.appendChild(w.el);
+  walls.push(w);
+  const d = document.createElement('div'); d.className = 'mm-dot mm-wall';
+  d.style.left = (w.x/WORLD_W*100)+'%'; d.style.top = (w.y/WORLD_H*100)+'%';
+  minimap.appendChild(d); w.mm = d;
+  wallCount++;
+  document.getElementById('wallCount').textContent = '🧱 ' + wallCount;
+  floatText(w.x, w.y, '🧱');
+}
+
+const buildBtn = document.getElementById('buildBtn');
+buildBtn.addEventListener('touchstart', (e)=>{
+  e.preventDefault(); buildWall();
+  if(wallHoldTimer) clearInterval(wallHoldTimer);
+  wallHoldTimer = setInterval(()=>{ buildWall(); }, 500);
+}, {passive:false});
+buildBtn.addEventListener('touchend', ()=>{ if(wallHoldTimer){ clearInterval(wallHoldTimer); wallHoldTimer=null; } });
+buildBtn.addEventListener('click', ()=>{ buildWall(); });
+
+function enterVehicle(v){
+  if(player.inVehicle || player.inPlane) return;
+  player.inVehicle = v; v.driver = player;
+  v.el.style.display = 'none';
+  document.getElementById('vehicleBtn').classList.remove('hidden-btn');
+  floatText(player.x, player.y, '🚗');
+  feed('🚗 Ты сел в машину!');
+}
+function exitVehicle(){
+  if(!player.inVehicle) return;
+  const v = player.inVehicle; v.driver = null;
+  v.x = player.x; v.y = player.y;
+  v.el.style.display = 'block';
+  v.el.style.left = v.x+'px'; v.el.style.top = v.y+'px';
+  player.inVehicle = null;
+  document.getElementById('vehicleBtn').classList.add('hidden-btn');
+  feed('🚗 Ты вышел из машины');
+}
+
+function jumpFromPlane(){
+  if(!player || !player.inPlane) return;
+  player.inPlane = false;
+  jumpBtn.classList.add('hidden-btn');
+  planeEl.style.display = 'none';
+  player.x = plane.x + (Math.random()-0.5)*60;
+  player.y = plane.y + (Math.random()-0.5)*60;
+  player.x = Math.max(30, Math.min(WORLD_W-30, player.x));
+  player.y = Math.max(40, Math.min(WORLD_H-40, player.y));
+  player.el.style.display = 'block';
+  floatText(player.x, player.y, '🪂');
+  feed('🪂 Ты выпрыгнул из самолёта!');
+  bots.forEach((b,i)=>{
+    if(!b.alive || !b.inPlane) return;
+    setTimeout(()=>{ if(b.inPlane) botJump(b); }, 200 + i*120);
+  });
+}
+jumpBtn.addEventListener('click', jumpFromPlane);
+jumpBtn.addEventListener('touchstart', (e)=>{ e.preventDefault(); jumpFromPlane(); }, {passive:false});
+
+function botJump(b){
+  if(!b || !b.inPlane) return;
+  b.inPlane = false;
+  b.x = plane.x + (Math.random()-0.5)*200;
+  b.y = plane.y + (Math.random()-0.5)*200;
+  b.x = Math.max(30, Math.min(WORLD_W-30, b.x));
+  b.y = Math.max(40, Math.min(WORLD_H-40, b.y));
+  b.el.style.display = 'block';
+}
+
+function startGame(){
+  try {
+    show('game');
+    tryLandscape();
+    resize();
+    lastCamX = -999; lastCamY = -999;
+    unitsEl.innerHTML = '';
+    document.getElementById('msg').textContent = '';
+    feedEl.innerHTML = '';
+    kills = 0; curWeapon = 0; buffTimer = 0; frameCount = 0; boomCount = 0; wallCount = 0;
+    updateWeaponBtn();
+    document.getElementById('wallCount').textContent = '🧱 0';
+    document.getElementById('armor').style.display = 'none';
+    document.getElementById('vehicleBtn').classList.add('hidden-btn');
+    document.getElementById('camView').textContent = '👁 ' + camMode;
+
+    const biomesEl = document.getElementById('biomes');
+    if(!biomesEl.dataset.done){
+      biomesEl.innerHTML = '';
+      BIOMES.forEach(b=>{
+        const d = document.createElement('div'); d.className='biome';
+        d.style.left=(b.x-b.r)+'px'; d.style.top=(b.y-b.r)+'px';
+        d.style.width=(b.r*2)+'px'; d.style.height=(b.r*2)+'px';
+        d.style.background=b.c; biomesEl.appendChild(d);
+      });
+      WATER.forEach(w=>{
+        const d = document.createElement('div'); d.className='water';
+        d.style.left=(w.x-w.r)+'px'; d.style.top=(w.y-w.r)+'px';
+        d.style.width=(w.r*2)+'px'; d.style.height=(w.r*2)+'px';
+        biomesEl.appendChild(d);
+      });
+      const river = document.createElement('div'); river.className='river';
+      river.style.left='0px'; river.style.top='1800px';
+      river.style.width=WORLD_W+'px'; river.style.height='120px';
+      biomesEl.appendChild(river);
+      for(let i=0;i<30;i++){
+        const r = document.createElement('div'); const sz = 30+Math.random()*50;
+        r.className='rock'; r.style.width=sz+'px'; r.style.height=sz+'px';
+        r.style.left=(Math.random()*WORLD_W)+'px'; r.style.top=(Math.random()*WORLD_H)+'px';
+        biomesEl.appendChild(r);
+      }
+      biomesEl.dataset.done = '1';
+    }
+
+    plane.active = true; plane.t = 0; plane.duration = 14;
+    plane.x = -200; plane.y = WORLD_H/2;
+    plane.vx = (WORLD_W + 400) / (plane.duration * 60);
+    plane.vy = 0;
+    planeEl.style.display = 'flex';
+
+    let skin = getSkinObject(selected) || makeSkin(0);
+    player = { x:plane.x, y:plane.y, r:16, hp:100, armor:0, cd:0, alive:true, name:'Ты', lastAng:0, inVehicle:null, inPlane:true };
+    player.el = buildPerson(skin, 22, getBackIco(selectedBack), getSatIco(selectedSat));
+    player.el.style.display = 'none';
+    unitsEl.appendChild(player.el);
+
+    bots = [];
+    for(let i=0;i<19;i++){
+      const bs = makeSkin((i*3+5) % 200);
+      const b = { x:plane.x, y:plane.y, r:14, hp:50, maxHp:50, armor:0, cd:Math.random()*60, alive:true,
+                  name:'Бот'+(i+1), skin:bs, isBot:true, think:0,
+                  vx:0, vy:0, strafeDir: Math.random()<0.5?1:-1, strafeT:0,
+                  preferredDist: 140 + Math.random()*220, inVehicle:null, inPlane:true };
+      b.el = buildPerson(bs, 18, '', '');
+      b.el.style.display = 'none';
+      unitsEl.appendChild(b.el);
+      bots.push(b);
+    }
+
+    const spawns = [];
+    chests = [];
+    for(let i=0;i<20;i++){
+      const sp = randSpawn(spawns, 150); spawns.push(sp);
+      const c = { x:sp.x, y:sp.y, r:22, opened:false };
+      c.el = makeSimpleEl('chest', 30, '🎁');
+      c.el.style.left = c.x+'px'; c.el.style.top = c.y+'px';
+      chests.push(c);
+    }
+    weaponBoxes = [];
+    for(let i=0;i<12;i++){
+      const sp = randSpawn(spawns, 150); spawns.push(sp);
+      const wb = { x:sp.x, y:sp.y, r:20, opened:false };
+      wb.el = makeSimpleEl('weaponBox', 26, '📦');
+      wb.el.style.left = wb.x+'px'; wb.el.style.top = wb.y+'px';
+      weaponBoxes.push(wb);
+    }
+    medkits = [];
+    for(let i=0;i<14;i++){
+      const sp = randSpawn(spawns, 150); spawns.push(sp);
+      const m = { x:sp.x, y:sp.y, r:18, opened:false };
+      m.el = makeSimpleEl('medkit', 26, '🩹');
+      m.el.style.left = m.x+'px'; m.el.style.top = m.y+'px';
+      medkits.push(m);
+    }
+    armors = [];
+    for(let i=0;i<8;i++){
+      const sp = randSpawn(spawns, 150); spawns.push(sp);
+      const a = { x:sp.x, y:sp.y, r:18, opened:false };
+      a.el = makeSimpleEl('armorPickup', 28, '🛡️');
+      a.el.style.left = a.x+'px'; a.el.style.top = a.y+'px';
+      armors.push(a);
+    }
+    walls = [];
+
+    vehicles = [];
+    const carData = getCarModelById(selectedCar);
+    for(let i=0;i<8;i++){
+      const sp = randSpawn(spawns, 150); spawns.push(sp);
+      const v = { x:sp.x, y:sp.y, r:24, driver:null, vx:0, vy:0 };
+      v.el = document.createElement('div'); v.el.className = 'vehicle';
+      v.el.style.left = v.x+'px'; v.el.style.top = v.y+'px';
+      v.el.appendChild(buildCarModel(carData, 0.9));
+      unitsEl.appendChild(v.el); vehicles.push(v);
+    }
+
+    barrels = [];
+    for(let i=0;i<8;i++){
+      const ang = Math.random()*Math.PI*2, r = Math.random()*800;
+      const x = 3000 + Math.cos(ang)*r;
+      const y = 2500 + Math.sin(ang)*r;
+      const br = { x, y, r:18, alive:true };
+      br.el = makeSimpleEl('barrel', 24, '🛢️');
+      br.el.style.left = x+'px'; br.el.style.top = y+'px';
+      barrels.push(br);
+    }
+
+    bullets = [];
+    zone = { r:Math.max(WORLD_W,WORLD_H), target:600, cx:WORLD_W/2, cy:WORLD_H/2 };
+    zoneEl.style.width = zone.r*2 + 'px';
+    zoneEl.style.height = zone.r*2 + 'px';
+    zoneEl.style.left = zone.cx + 'px';
+    zoneEl.style.top = zone.cy + 'px';
+
+    minimap.innerHTML = '';
+    BIOMES.forEach(b=>{
+      const d = document.createElement('div'); d.className='mm-biome';
+      const r = b.r/WORLD_W*100;
+      d.style.width=(r*2)+'px'; d.style.height=(r*2)+'px';
+      d.style.left=(b.x/WORLD_W*100)+'%'; d.style.top=(b.y/WORLD_H*100)+'%';
+      d.style.background=b.c; d.style.transform='translate(-50%,-50%)';
+      minimap.appendChild(d);
+    });
+    WATER.forEach(w=>{
+      const d = document.createElement('div'); d.className='mm-water';
+      const r = w.r/WORLD_W*100;
+      d.style.width=(r*2)+'px'; d.style.height=(r*2)+'px';
+      d.style.left=(w.x/WORLD_W*100)+'%'; d.style.top=(w.y/WORLD_H*100)+'%';
+      d.style.transform='translate(-50%,-50%)';
+      minimap.appendChild(d);
+    });
+    bots.forEach(b=>{ const d = document.createElement('div'); d.className='mm-dot mm-b'; b.mm=d; minimap.appendChild(d); });
+    chests.forEach(c=>{ const d = document.createElement('div'); d.className='mm-dot mm-c'; c.mm=d; minimap.appendChild(d); });
+    weaponBoxes.forEach(wb=>{ const d = document.createElement('div'); d.className='mm-dot mm-w'; wb.mm=d; minimap.appendChild(d); });
+    medkits.forEach(m=>{ const d = document.createElement('div'); d.className='mm-dot mm-h'; m.mm=d; minimap.appendChild(d); });
+    armors.forEach(a=>{ const d = document.createElement('div'); d.className='mm-dot mm-a'; a.mm=d; minimap.appendChild(d); });
+    vehicles.forEach(v=>{ const d = document.createElement('div'); d.className='mm-dot mm-v'; v.mm=d; minimap.appendChild(d); });
+    barrels.forEach(br=>{ const d = document.createElement('div'); d.className='mm-dot mm-barrel'; br.mm=d; minimap.appendChild(d); });
+    const pmm = document.createElement('div'); pmm.className='mm-dot mm-p'; player.mm=pmm; minimap.appendChild(pmm);
+    const zmm = document.createElement('div'); zmm.className='mm-z'; zone.mm=zmm; minimap.appendChild(zmm);
+
+    document.getElementById('alive').textContent = '👥 ' + (bots.length + 1);
+    jumpBtn.classList.remove('hidden-btn');
+    planeEl.style.display = 'flex';
+
+    running = true;
+    lastT = performance.now();
+    render();
+    if(raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+  } catch(e){
+    document.getElementById('err').textContent = 'Ошибка старта: ' + e.message;
+  }
+}
+
+function loop(t){
+  if(!running) return;
+  if(t - lastT < FRAME_MS){ raf = requestAnimationFrame(loop); return; }
+  const dt = Math.min(60, t - lastT)/16.67;
+  lastT = t;
+  update(dt); render();
+  raf = requestAnimationFrame(loop);
+}
+
+let joyActive=false, joyX=0, joyY=0;
+const joy=document.getElementById('joy'), knob=document.getElementById('knob');
+function joyStart(e){ e.preventDefault(); joyActive=true; joyMove(e); }
+function joyMove(e){
+  if(!joyActive) return;
+  e.preventDefault();
+  const t = e.touches? e.touches[0] : e;
+  const r = joy.getBoundingClientRect();
+  let dx = t.clientX - (r.left+r.width/2), dy = t.clientY - (r.top+r.height/2);
+  const max = 38, len = Math.hypot(dx,dy)||1;
+  if(len>max){ dx=dx/len*max; dy=dy/len*max; }
+  joyX = dx/max; joyY = dy/max;
+  knob.style.transform = `translate(${dx}px,${dy}px)`;
+}
+function joyEnd(){ joyActive=false; joyX=joyY=0; knob.style.transform='translate(0,0)'; }
+joy.addEventListener('touchstart',joyStart,{passive:false});
+joy.addEventListener('touchmove',joyMove,{passive:false});
+joy.addEventListener('touchend',joyEnd);
+
+function nearestEnemy(from, list){
+  let best=null, bd=99999;
+  for(const o of list){
+    if(!o.alive || o===from || o.inPlane) continue;
+    const dx=o.x-from.x, dy=o.y-from.y;
+    const d=dx*dx+dy*dy;
+    if(d<bd){bd=d;best=o;}
+  }
+  return best;
+}
+function allTargetsFor(bot){
+  const arr = [];
+  if(player.alive && !player.inPlane) arr.push(player);
+  for(const b of bots) if(b.alive && b!==bot && !b.inPlane) arr.push(b);
+  return arr;
+}
+
+function damage(target, dmg, source){
+  if(!target.alive || target.inPlane) return;
+  if(target.armor > 0){
+    const absorbed = Math.min(target.armor, dmg);
+    target.armor -= absorbed; dmg -= absorbed;
+    if(target === player) document.getElementById('armor').textContent = '🛡 ' + Math.ceil(target.armor);
+    if(target.armor <= 0){ target.armor = 0; if(target === player) document.getElementById('armor').style.display='none'; }
+  }
+  target.hp -= dmg;
+  if(target.hp <= 0){
+    target.alive = false;
+    if(target.el) target.el.style.display = 'none';
+    if(target.mm) target.mm.style.display = 'none';
+    if(target !== player){
+      if(source === player){ kills++; feed('💀 Ты убил ' + target.name); }
+      else if(source && source.name){ feed('💀 ' + source.name + ' убил ' + target.name); }
+    } else {
+      feed('💀 Ты погиб от ' + (source && source.name ? source.name : 'врага'));
+      endGame(false);
+    }
+  }
+}
+
+function update(dt){
+  if(!player) return;
+  if(plane.active){
+    plane.x += plane.vx * dt; plane.y += plane.vy * dt;
+    plane.t += dt / 60;
+    if(player.inPlane){ player.x = plane.x; player.y = plane.y; }
+    if(plane.t >= plane.duration || plane.x > WORLD_W + 200){
+      if(player.inPlane) jumpFromPlane();
+      bots.forEach((b,i)=>{ if(b.inPlane) setTimeout(()=>botJump(b), i*80); });
+      plane.active = false; planeEl.style.display = 'none';
+    }
+    if(player.inPlane) return;
+  }
+  if(!player.alive) return;
+
+  let speed = 3.2;
+  if(player.inVehicle) speed = 7.0;
+  else if(isInWater(player.x, player.y)) speed = 1.9;
+
+  player.x += joyX*speed*dt; player.y += joyY*speed*dt;
+  if(player.x < 20) player.x = 20; else if(player.x > WORLD_W-20) player.x = WORLD_W-20;
+  if(player.y < 30) player.y = 30; else if(player.y > WORLD_H-30) player.y = WORLD_H-30;
+  if(player.inVehicle){ player.inVehicle.x = player.x; player.inVehicle.y = player.y; }
+
+  zone.r -= 0.12*dt;
+  if(zone.r < zone.target) zone.r = zone.target;
+  const pz = Math.hypot(player.x-zone.cx, player.y-zone.cy);
+  if(pz > zone.r){ damage(player, 0.2*dt, null); }
+
+  if(buffTimer > 0){
+    buffTimer -= dt/60;
+    if(buffTimer <= 0){ buffTimer = 0; document.getElementById('buff').style.display='none'; }
+  }
+
+  const w = WEAPONS[curWeapon];
+  const dmgMul = buffTimer > 0 ? 2 : 1;
+  const bulletSpeedMul = isInWater(player.x, player.y) ? 0.7 : 1;
+  player.cd -= dt;
+  if(player.cd<=0){
+    const target = nearestEnemy(player, allTargetsFor(player));
+    if(target){
+      const dx = target.x-player.x, dy = target.y-player.y;
+      if(dx*dx+dy*dy < 400*400){
+        const baseA = Math.atan2(dy, dx);
+        const pellets = w.pellets || 1;
+        for(let i=0;i<pellets;i++){
+          const a = baseA + (Math.random()-0.5)*w.spread*2;
+          const cls = w.laser ? 'bullet laser' : 'bullet p';
+          bullets.push({x:player.x, y:player.y,
+                        vx:Math.cos(a)*w.speed*bulletSpeedMul,
+                        vy:Math.sin(a)*w.speed*bulletSpeedMul,
+                        own:player, dmg:w.dmg*dmgMul, area:w.area||0,
+                        el:makeSimpleEl(cls, 7)});
+        }
+        player.cd = w.cd;
+      }
+    }
+  }
+
+  for(const b of bots){
+    if(!b.alive || b.inPlane) continue;
+    b.cd -= dt; b.think--; b.strafeT -= dt;
+    if(b.strafeT <= 0){ b.strafeDir *= -1; b.strafeT = 30 + Math.random()*40; }
+    if(b.think <= 0){
+      b.think = 4;
+      const target = nearestEnemy(b, allTargetsFor(b));
+      if(!target) continue;
+      const dx = target.x-b.x, dy = target.y-b.y;
+      const d = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      let bSpeed = 1.4;
+      if(isInWater(b.x, b.y)) bSpeed = 0.9;
+      if(b.inVehicle) bSpeed = 3.0;
+      if(b.hp < b.maxHp*0.3){
+        const runAng = ang + Math.PI;
+        b.x += Math.cos(runAng)*bSpeed*1.3*dt*3; b.y += Math.sin(runAng)*bSpeed*1.3*dt*3;
+        for(const m of medkits){
+          if(m.opened) continue;
+          const ddx = m.x-b.x, ddy = m.y-b.y;
+          if(ddx*ddx+ddy*ddy < 250*250){
+            const ma = Math.atan2(ddy, ddx);
+            b.x += Math.cos(ma)*bSpeed*1.2*dt*3; b.y += Math.sin(ma)*bSpeed*1.2*dt*3;
+            break;
+          }
+        }
+        continue;
+      }
+      if(d > b.preferredDist + 20){
+        b.x += Math.cos(ang)*bSpeed*dt*3; b.y += Math.sin(ang)*bSpeed*dt*3;
+      } else if(d < b.preferredDist - 20){
+        b.x -= Math.cos(ang)*bSpeed*0.8*dt*3; b.y -= Math.sin(ang)*bSpeed*0.8*dt*3;
+      }
+      const sa = ang + Math.PI/2 * b.strafeDir;
+      b.x += Math.cos(sa)*bSpeed*0.7*dt*3; b.y += Math.sin(sa)*bSpeed*0.7*dt*3;
+      if(b.cd<=0 && d < 280){
+        const lead = 0.2;
+        const targetVx = target===player ? joyX*3.2 : (target.vx||0);
+        const targetVy = target===player ? joyY*3.2 : (target.vy||0);
+        const tx = target.x + targetVx*lead;
+        const ty = target.y + targetVy*lead;
+        const fireAng = Math.atan2(ty-b.y, tx-b.x) + (Math.random()-0.5)*0.25;
+        bullets.push({x:b.x, y:b.y, vx:Math.cos(fireAng)*6, vy:Math.sin(fireAng)*6, own:b, dmg:5,
+                      el:makeSimpleEl('bullet b', 7)});
+        b.cd = 22;
+      }
+    }
+  }
+
+  bullets = bullets.filter(bu=>{
+    bu.x += bu.vx*dt; bu.y += bu.vy*dt;
+    const dpx = bu.x-player.x, dpy = bu.y-player.y;
+    if(dpx*dpx + dpy*dpy > 400*400){ if(bu.el) bu.el.remove(); return false; }
+    for(const wall of walls){
+      if(wall.hp <= 0) continue;
+      const wdx = bu.x-wall.x, wdy = bu.y-wall.y;
+      if(wdx*wdx + wdy*wdy < 30*30){
+        wall.hp -= bu.dmg; boom(bu.x, bu.y);
+        if(wall.hp <= 0){ wall.el.style.display = 'none'; if(wall.mm) wall.mm.style.display = 'none'; floatText(wall.x, wall.y, '💥'); }
+        if(bu.el) bu.el.remove(); return false;
+      }
+    }
+    if(bu.area && bu.area > 0){
+      let hit = false;
+      if(player.alive && !player.inPlane && bu.own !== player){
+        const dx = bu.x-player.x, dy = bu.y-player.y;
+        if(dx*dx+dy*dy < bu.area*bu.area){ damage(player, bu.dmg, bu.own); hit = true; }
+      }
+      for(const b of bots){
+        if(!b.alive || b===bu.own || b.inPlane) continue;
+        const dx = bu.x-b.x, dy = bu.y-b.y;
+        if(dx*dx+dy*dy < bu.area*bu.area){ damage(b, bu.dmg, bu.own); hit = true; }
+      }
+      if(hit){ boom(bu.x, bu.y); if(bu.el) bu.el.remove(); return false; }
+    } else if(bu.own === player){
+      for(const b of bots){
+        if(!b.alive || b.inPlane) continue;
+        const dx = bu.x-b.x, dy = bu.y-b.y;
+        if(dx*dx+dy*dy < b.r*b.r){ damage(b, bu.dmg, player); boom(bu.x,bu.y); if(bu.el) bu.el.remove(); return false; }
+      }
+    } else {
+      if(player.alive && !player.inPlane){
+        const dx = bu.x-player.x, dy = bu.y-player.y;
+        if(dx*dx+dy*dy < player.r*player.r){ damage(player, bu.dmg, bu.own); boom(bu.x,bu.y); if(bu.el) bu.el.remove(); return false; }
+      }
+      for(const b of bots){
+        if(!b.alive || b===bu.own || b.inPlane) continue;
+        const dx = bu.x-b.x, dy = bu.y-b.y;
+        if(dx*dx+dy*dy < b.r*b.r){ damage(b, bu.dmg, bu.own); boom(bu.x,bu.y); if(bu.el) bu.el.remove(); return false; }
+      }
+    }
+    return true;
+  });
+
+  for(const c of chests){
+    if(c.opened) continue;
+    if(Math.abs(player.x-c.x) < 40 && Math.abs(player.y-c.y) < 40){
+      c.opened = true; c.el.style.display = 'none'; if(c.mm) c.mm.style.display = 'none';
+      coins += 50; saveAll(); updateCoinDisplays();
+      buffTimer = 10;
+      document.getElementById('buff').style.display = 'inline-block';
+      document.getElementById('buff').textContent = '⚡ x2';
+      floatText(c.x, c.y, '+50🪙 ⚡');
+      feed('🎁 Сундук: +50🪙 ⚡x2');
+    }
+  }
+  for(const wb of weaponBoxes){
+    if(wb.opened) continue;
+    if(Math.abs(player.x-wb.x) < 40 && Math.abs(player.y-wb.y) < 40){
+      wb.opened = true; wb.el.style.display = 'none'; if(wb.mm) wb.mm.style.display = 'none';
+      const newW = Math.floor(Math.random()*WEAPONS.length);
+      curWeapon = newW; updateWeaponBtn();
+      floatText(wb.x, wb.y, '📦 ' + WEAPONS[newW].name);
+      feed('📦 ' + WEAPONS[newW].name);
+    }
+  }
+  for(const m of medkits){
+    if(m.opened) continue;
+    if(Math.abs(player.x-m.x) < 40 && Math.abs(player.y-m.y) < 40){
+      m.opened = true; m.el.style.display = 'none'; if(m.mm) m.mm.style.display = 'none';
+      const heal = Math.min(50, 100 - player.hp);
+      player.hp = Math.min(100, player.hp + 50);
+      floatText(m.x, m.y, '+' + Math.round(heal) + '❤️');
+      feed('🩹 +' + Math.round(heal) + ' HP');
+      continue;
+    }
+    for(const b of bots){
+      if(!b.alive || b.inPlane || b.hp > b.maxHp*0.6) continue;
+      if(Math.abs(b.x-m.x) < 40 && Math.abs(b.y-m.y) < 40){
+        m.opened = true; m.el.style.display = 'none'; if(m.mm) m.mm.style.display = 'none';
+        b.hp = Math.min(b.maxHp, b.hp + 40);
+        floatText(m.x, m.y, '+40❤️'); break;
+      }
+    }
+  }
+  for(const a of armors){
+    if(a.opened) continue;
+    if(Math.abs(player.x-a.x) < 40 && Math.abs(player.y-a.y) < 40){
+      a.opened = true; a.el.style.display = 'none'; if(a.mm) a.mm.style.display = 'none';
+      player.armor = 50;
+      document.getElementById('armor').style.display = 'inline-block';
+      document.getElementById('armor').textContent = '🛡 50';
+      floatText(a.x, a.y, '+50🛡');
+      feed('🛡️ Ты подобрал броню: +50');
+      continue;
+    }
+    for(const b of bots){
+      if(!b.alive || b.inPlane || b.armor > 0) continue;
+      if(Math.abs(b.x-a.x) < 40 && Math.abs(b.y-a.y) < 40){
+        a.opened = true; a.el.style.display = 'none'; if(a.mm) a.mm.style.display = 'none';
+        b.armor = 50; break;
+      }
+    }
+  }
+
+  for(const v of vehicles){
+    if(v.driver) continue;
+    if(Math.abs(player.x-v.x) < 40 && Math.abs(player.y-v.y) < 40){ enterVehicle(v); }
+    for(const b of bots){
+      if(!b.alive || b.inPlane || b.inVehicle) continue;
+      if(Math.abs(b.x-v.x) < 35 && Math.abs(b.y-v.y) < 35){
+        b.inVehicle = v; v.driver = b; v.el.style.display = 'none'; break;
+      }
+    }
+  }
+  for(const b of bots){ if(b.inVehicle && b.alive){ b.inVehicle.x = b.x; b.inVehicle.y = b.y; } }
+
+  for(const br of barrels){
+    if(!br.alive) continue;
+    const pdx = player.x-br.x, pdy = player.y-br.y;
+    if(pdx*pdx+pdy*pdy < 40*40){
+      br.alive = false; br.el.style.display = 'none'; if(br.mm) br.mm.style.display = 'none';
+      boom(br.x, br.y);
+      if(Math.hypot(player.x-br.x, player.y-br.y) < 150){ damage(player, 30, null); }
+      for(const b of bots){
+        if(!b.alive || b.inPlane) continue;
+        if(Math.hypot(b.x-br.x, b.y-br.y) < 150){ damage(b, 30, null); }
+      }
+      feed('🛢️ Бочка взорвалась!');
+    }
+  }
+
+  const aliveBots = bots.filter(b=>b.alive).length;
+  document.getElementById('alive').textContent = '👥 ' + (aliveBots + (player.alive?1:0));
+  document.getElementById('hp').textContent = '❤️ ' + Math.max(0, Math.floor(player.hp));
+  document.getElementById('kills').textContent = '💀 ' + kills;
+  if(aliveBots===0 && player.alive && !player.inPlane) endGame(true);
+}
+
+function endGame(win){
+  running = false;
+  if(raf){ cancelAnimationFrame(raf); raf=null; }
+  if(win){
+    coins += 100; gold += 5;
+    const hpFromKills = Math.min(50, kills * 5);
+    hp += 10 + hpFromKills;
+    saveAll(); updateCoinDisplays();
+  }
+  document.getElementById('msg').textContent = win ? ('ПОБЕДА! 🏆 +100🪙 +5🟡 +'+(10+Math.min(50,kills*5))+'🩸') : 'ПОРАЖЕНИЕ';
+  setTimeout(()=>{ showMenu(); }, 2200);
+}
+
+function render(){
+  if(!player) return;
+  let camX, camY;
+  if(player.inPlane && plane.active){
+    camX = Math.round(Math.max(0, Math.min(WORLD_W - W, plane.x - W/2)));
+    camY = Math.round(Math.max(0, Math.min(WORLD_H - H, plane.y - H/2)));
+  } else {
+    camX = Math.round(Math.max(0, Math.min(WORLD_W - W, player.x - W/2)));
+    camY = Math.round(Math.max(0, Math.min(WORLD_H - H, player.y - H/2)));
+  }
+  if(camX !== lastCamX || camY !== lastCamY){
+    lastCamX = camX; lastCamY = camY;
+    let scaleZ = 1;
+    if(camMode === 1) scaleZ = 1.6;
+    else if(camMode === 2) scaleZ = 1.3;
+    else scaleZ = 1.1;
+    worldEl.style.transform = `translate(${-camX}px,${-camY}px) scale(${scaleZ})`;
+  }
+
+  if(player.inPlane && plane.active){
+    planeEl.style.display = 'flex';
+  } else {
+    planeEl.style.display = 'none';
+  }
+
+  player.el.style.left = player.x + 'px';
+  player.el.style.top = player.y + 'px';
+  for(const b of bots){
+    if(!b.alive || b.inPlane) continue;
+    b.el.style.left = b.x + 'px'; b.el.style.top = b.y + 'px';
+  }
+  for(const bu of bullets){
+    bu.el.style.left = bu.x + 'px'; bu.el.style.top = bu.y + 'px';
+  }
+  zoneEl.style.width = zone.r*2 + 'px'; zoneEl.style.height = zone.r*2 + 'px';
+
+  frameCount++;
+  if(frameCount % 12 !== 0) return;
+  if(player.mm){ player.mm.style.left = (player.x/WORLD_W*100)+'%'; player.mm.style.top = (player.y/WORLD_H*100)+'%'; }
+  for(const b of bots){ if(b.alive && b.mm){ b.mm.style.left = (b.x/WORLD_W*100)+'%'; b.mm.style.top = (b.y/WORLD_H*100)+'%'; } }
+  for(const v of vehicles){ if(v.mm){ v.mm.style.left = (v.x/WORLD_W*100)+'%'; v.mm.style.top = (v.y/WORLD_H*100)+'%'; } }
+  for(const br of barrels){ if(br.alive && br.mm){ br.mm.style.left = (br.x/WORLD_W*100)+'%'; br.mm.style.top = (br.y/WORLD_H*100)+'%'; } }
+  for(const a of armors){ if(!a.opened && a.mm){ a.mm.style.left = (a.x/WORLD_W*100)+'%'; a.mm.style.top = (a.y/WORLD_H*100)+'%'; } }
+}
+
+updateWeaponBtn();
+updateCoinDisplays();
+showMenu();
+</script>
+</body>
+</html>
